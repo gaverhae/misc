@@ -9,24 +9,23 @@
   [lines]
   (->> lines (map ->long)))
 
-(defn part1
-  [input]
+(defn solve
+  [direction input]
   (->> input
        frequencies
-       (sort-by second)
+       (sort-by (comp direction second))
        (reverse)
        (take 3)
        (map first)
        (reduce * 1)))
 
+(defn part1
+  [input]
+  (solve + input))
+
 (defn part2
   [input]
-  (->> input
-       frequencies
-       (sort-by second)
-       (take 3)
-       (map first)
-       (reduce * 1)))
+  (solve - input))
 
 (lib/check
   [part1 sample] 186276
