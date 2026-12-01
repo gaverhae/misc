@@ -1,0 +1,7 @@
+{
+  "branch": "nixpkgs-unstable",
+  "repo": "nixpkgs",
+  "owner": "NixOS",
+  "commit": "7687e73ff4391c39d61e37f5628756e47bfb0cdf",
+  "sha": "06j8l36y2gh2v3acapy5c8apw1yp30dgf29v9rwv3nsjf2kxfjcd"
+}
