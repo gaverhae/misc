@@ -1,0 +1,8 @@
+.envrc.private
+/target
+/.lein-*
+/.nrepl-port
+/data/puzzle/*
+!/data/puzzle/.keep
+/.lead/*
+!/.lead/keep
