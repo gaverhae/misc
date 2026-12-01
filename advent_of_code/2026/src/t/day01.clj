@@ -21,10 +21,15 @@
 
 (defn part2
   [input]
-  input)
+  (->> input
+       frequencies
+       (sort-by second)
+       (take 3)
+       (map first)
+       (reduce * 1)))
 
 (lib/check
   [part1 sample] 186276
   [part1 puzzle] 261880080
-  #_#_[part2 sample] 0
-  #_#_[part2 puzzle] 0)
+  [part2 sample] 193050
+  [part2 puzzle] 80366627)
