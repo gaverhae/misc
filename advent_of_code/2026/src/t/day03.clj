@@ -19,22 +19,14 @@
      :occupied? (set ps)
      :trees ps}))
 
-(defn part1
-  [{:keys [h w occupied? trees]}]
-  (loop [to-check trees
-         count-so-far 0]
-    (if (empty? to-check)
-      count-so-far
-      (let [[[y0 x0] & to-check] to-check]
-        (recur to-check
-               (+ count-so-far
-                  (count (for [d (range 1 (- w x0))
-                               :when (and (occupied? [(+ d y0)      x0])
-                                          (occupied? [     y0  (+ d x0)])
-                                          (occupied? [(+ d y0) (+ d x0)]))]
-                           1))))))))
+(defn solve
+  [{:keys [h w occupied?]} & fns]
+  (->> fns
+       (mapcat (fn [f] (f h w)))
+       (filter #(every? occupied? %))
+       count))
 
-(defn all-aligned-squares
+(defn aligned-squares
   [h w]
   (for [x0 (range w)
         y0 (range h)
@@ -44,7 +36,11 @@
      [(+ d y0)      x0 ]
      [     y0       x0]]))
 
-(defn all-non-aligned-squares
+(defn part1
+  [input]
+  (solve input aligned-squares))
+
+(defn non-aligned-squares
   [h w]
   (->> (for [x0 (range w)
              y0 (range h)
@@ -57,11 +53,8 @@
           [(+ y0 dy dx (- dy) (- dx)) (+ x0 dx (- dy) (- dx) dy)]])))
 
 (defn part2
-  [{:keys [h w occupied? trees]}]
-  (->> (concat (all-non-aligned-squares h w)
-               (all-aligned-squares h w))
-       (filter #(every? occupied? %))
-       count))
+  [input]
+  (solve input aligned-squares non-aligned-squares))
 
 (lib/check
   [part1 sample] 5
