@@ -140,11 +140,12 @@
        ~@(->> specs
               (partition 2)
               (map (fn [[[part input & args] expected]]
-                     `(is (= ~(concat [part
+                     `(is (= ~expected
+                             ~(concat [part
                                        (if (symbol? input)
                                          `(force ~input)
-                                         `(~'parse [~input]))]
-                                      args) ~expected))))))))
+                                         `(~'parse ~input))]
+                                      args)))))))))
 
 (deftest tests
   (testing "transpose"

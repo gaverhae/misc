@@ -47,11 +47,11 @@
 
 (lib/check
   [part1 sample] 16
-  [part1 "roygbv"] 11
-  [part1 "vbgyor"] 30
-  [part1 "vvvvvv"] 35
+  [part1 ["roygbv"]] 11
+  [part1 ["vbgyor"]] 30
+  [part1 ["vvvvvv"]] 35
   [part1 puzzle] 3660
-  [part2 "vrvbvg"] 33
-  [part2 "groovyyoyo"] 55
-  [part2 "roygbvroygbvroygbv"] 103
+  [part2 ["vrvbvg"]] 33
+  [part2 ["groovyyoyo"]] 55
+  [part2 ["roygbvroygbvroygbv"]] 103
   [part2 puzzle] 6067)
