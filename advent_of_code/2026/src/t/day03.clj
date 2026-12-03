@@ -30,7 +30,8 @@
                (+ count-so-far
                   (count (for [d (range 1 (- w x0))
                                :when (and (occupied? [(+ d y0)      x0])
-                                          (occupied? [     y0  (+ d x0)]))]
+                                          (occupied? [     y0  (+ d x0)])
+                                          (occupied? [(+ d y0) (+ d x0)]))]
                            1))))))))
 
 (defn part2
@@ -85,6 +86,6 @@
           "#####"
           "#####"
           "#####"]] 30
-  [part1 puzzle] 0
+  [part1 puzzle] 325
   #_#_[part2 sample] 0
   #_#_[part2 puzzle] 0)
