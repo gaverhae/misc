@@ -7,17 +7,16 @@
 
 (defn parse
   [lines]
-  (let [ps (->> lines
-                (map-indexed (fn [y line]
-                               (->> line
-                                    (keep-indexed (fn [x cell]
-                                                    (when (= cell \#)
-                                                      [y x]))))))
-                (apply concat))]
-    {:h (count lines)
-     :w (count (first lines))
-     :occupied? (set ps)
-     :trees ps}))
+  {:h (count lines)
+   :w (count (first lines))
+   :occupied? (->> lines
+                   (map-indexed (fn [y line]
+                                  (->> line
+                                       (keep-indexed (fn [x cell]
+                                                       (when (= cell \#)
+                                                         [y x]))))))
+                   (apply concat)
+                   set)})
 
 (defn solve
   [{:keys [h w occupied?]} & fns]
