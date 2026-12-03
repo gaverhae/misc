@@ -18,23 +18,24 @@
                    (apply concat)
                    set)})
 
-(defn squares
-  [h w allow-rotations?]
-  (->> (for [x0 (range w)
-             y0 (range h)
-             dx (range 1 (- w x0))
-             dy (if allow-rotations?
-                  (range 0 (- h y0))
-                  [0])]
-         [[y0 x0]
-          [(+ y0 dy) (+ x0 dx)]
-          [(+ y0 dy dx) (+ x0 dx (- dy))]
-          [(+ y0 dx) (- x0 dy)]])))
-
 (defn solve
   [{:keys [h w occupied?]} & [{:keys [allow-rotations?]}]]
-  (->> (squares h w allow-rotations?)
-       (filter #(every? occupied? %))
+  (->> (for [p0 occupied?
+             p1 occupied?
+             :when (not= p0 p1)
+             :let [[y0 x0] p0
+                   [y1 x1] p1
+                   dy (- y1 y0)
+                   dx (- x1 x0)
+                   p2 [(+ y0 dy dx) (+ x0 dx (- dy))]
+                   p3 [(+ y0 dx) (- x0 dy)]]
+             :when (and (or allow-rotations?
+                            (zero? dx)
+                            (zero? dy))
+                        (occupied? p2)
+                        (occupied? p3))]
+         (set [p0 p1 p2 p3]))
+       set
        count))
 
 (defn part1
