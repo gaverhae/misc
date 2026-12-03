@@ -18,42 +18,33 @@
                    (apply concat)
                    set)})
 
-(defn solve
-  [{:keys [h w occupied?]} & fns]
-  (->> fns
-       (mapcat (fn [f] (f h w)))
-       (filter #(every? occupied? %))
-       count))
-
-(defn aligned-squares
-  [h w]
-  (for [x0 (range w)
-        y0 (range h)
-        d (range 1 (- w x0))]
-    [[(+ d y0) (+ d x0)]
-     [     y0  (+ d x0)]
-     [(+ d y0)      x0 ]
-     [     y0       x0]]))
-
-(defn part1
-  [input]
-  (solve input aligned-squares))
-
-(defn non-aligned-squares
-  [h w]
+(defn squares
+  [h w allow-rotations?]
   (->> (for [x0 (range w)
              y0 (range h)
              dx (range 1 (- w x0))
-             dy (range 1 (- h y0))]
+             dy (if allow-rotations?
+                  (range 0 (- h y0))
+                  [0])]
          [[y0 x0]
           [(+ y0 dy) (+ x0 dx)]
           [(+ y0 dy dx) (+ x0 dx (- dy))]
           [(+ y0 dy dx (- dy)) (+ x0 dx (- dy) (- dx))]
           [(+ y0 dy dx (- dy) (- dx)) (+ x0 dx (- dy) (- dx) dy)]])))
 
+(defn solve
+  [{:keys [h w occupied?]} & [{:keys [allow-rotations?]}]]
+  (->> (squares h w allow-rotations?)
+       (filter #(every? occupied? %))
+       count))
+
+(defn part1
+  [input]
+  (solve input))
+
 (defn part2
   [input]
-  (solve input aligned-squares non-aligned-squares))
+  (solve input {:allow-rotations? true}))
 
 (lib/check
   [part1 sample] 5
