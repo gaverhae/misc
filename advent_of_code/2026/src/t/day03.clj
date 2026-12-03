@@ -34,9 +34,34 @@
                                           (occupied? [(+ d y0) (+ d x0)]))]
                            1))))))))
 
+(defn all-aligned-squares
+  [h w]
+  (for [x0 (range w)
+        y0 (range h)
+        d (range 1 (- w x0))]
+    [[(+ d y0) (+ d x0)]
+     [     y0  (+ d x0)]
+     [(+ d y0)      x0 ]
+     [     y0       x0]]))
+
+(defn all-non-aligned-squares
+  [h w]
+  (->> (for [x0 (range w)
+             y0 (range h)
+             dx (range 1 (- w x0))
+             dy (range 1 (- h y0))]
+         [[y0 x0]
+          [(+ y0 dy) (+ x0 dx)]
+          [(+ y0 dy dx) (+ x0 dx (- dy))]
+          [(+ y0 dy dx (- dy)) (+ x0 dx (- dy) (- dx))]
+          [(+ y0 dy dx (- dy) (- dx)) (+ x0 dx (- dy) (- dx) dy)]])))
+
 (defn part2
-  [input]
-  input)
+  [{:keys [h w occupied? trees]}]
+  (->> (concat (all-non-aligned-squares h w)
+               (all-aligned-squares h w))
+       (filter #(every? occupied? %))
+       count))
 
 (lib/check
   [part1 sample] 5
@@ -136,4 +161,4 @@
           "#######"
           "#######"
           "#######"]] 196
-  #_#_[part2 puzzle] 0)
+  [part2 puzzle] 1252)
