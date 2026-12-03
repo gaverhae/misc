@@ -29,8 +29,7 @@
          [[y0 x0]
           [(+ y0 dy) (+ x0 dx)]
           [(+ y0 dy dx) (+ x0 dx (- dy))]
-          [(+ y0 dy dx (- dy)) (+ x0 dx (- dy) (- dx))]
-          [(+ y0 dy dx (- dy) (- dx)) (+ x0 dx (- dy) (- dx) dy)]])))
+          [(+ y0 dy dx (- dy)) (+ x0 dx (- dy) (- dx))]])))
 
 (defn solve
   [{:keys [h w occupied?]} & [{:keys [allow-rotations?]}]]
