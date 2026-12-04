@@ -7,61 +7,44 @@
 
 (defn parse
   [lines]
-  (let [ps (->> lines
-                (map-indexed (fn [y line]
-                               (->> line
-                                    (keep-indexed (fn [x cell]
-                                                    (when (= cell \#)
-                                                      [y x]))))))
-                (apply concat))]
-    {:h (count lines)
-     :w (count (first lines))
-     :occupied? (set ps)
-     :trees ps}))
+  {:h (count lines)
+   :w (count (first lines))
+   :occupied? (->> lines
+                   (map-indexed (fn [y line]
+                                  (->> line
+                                       (keep-indexed (fn [x cell]
+                                                       (when (= cell \#)
+                                                         [y x]))))))
+                   (apply concat)
+                   set)})
+
+(defn solve
+  [{:keys [h w occupied?]} & [{:keys [allow-rotations?]}]]
+  (->> (for [p0 occupied?
+             p1 occupied?
+             :when (not= p0 p1)
+             :let [[y0 x0] p0
+                   [y1 x1] p1
+                   dy (- y1 y0)
+                   dx (- x1 x0)
+                   p2 [(+ y0 dy dx) (+ x0 dx (- dy))]
+                   p3 [(+ y0 dx) (- x0 dy)]]
+             :when (and (or allow-rotations?
+                            (zero? dx)
+                            (zero? dy))
+                        (occupied? p2)
+                        (occupied? p3))]
+         (set [p0 p1 p2 p3]))
+       set
+       count))
 
 (defn part1
-  [{:keys [h w occupied? trees]}]
-  (loop [to-check trees
-         count-so-far 0]
-    (if (empty? to-check)
-      count-so-far
-      (let [[[y0 x0] & to-check] to-check]
-        (recur to-check
-               (+ count-so-far
-                  (count (for [d (range 1 (- w x0))
-                               :when (and (occupied? [(+ d y0)      x0])
-                                          (occupied? [     y0  (+ d x0)])
-                                          (occupied? [(+ d y0) (+ d x0)]))]
-                           1))))))))
-
-(defn all-aligned-squares
-  [h w]
-  (for [x0 (range w)
-        y0 (range h)
-        d (range 1 (- w x0))]
-    [[(+ d y0) (+ d x0)]
-     [     y0  (+ d x0)]
-     [(+ d y0)      x0 ]
-     [     y0       x0]]))
-
-(defn all-non-aligned-squares
-  [h w]
-  (->> (for [x0 (range w)
-             y0 (range h)
-             dx (range 1 (- w x0))
-             dy (range 1 (- h y0))]
-         [[y0 x0]
-          [(+ y0 dy) (+ x0 dx)]
-          [(+ y0 dy dx) (+ x0 dx (- dy))]
-          [(+ y0 dy dx (- dy)) (+ x0 dx (- dy) (- dx))]
-          [(+ y0 dy dx (- dy) (- dx)) (+ x0 dx (- dy) (- dx) dy)]])))
+  [input]
+  (solve input))
 
 (defn part2
-  [{:keys [h w occupied? trees]}]
-  (->> (concat (all-non-aligned-squares h w)
-               (all-aligned-squares h w))
-       (filter #(every? occupied? %))
-       count))
+  [input]
+  (solve input {:allow-rotations? true}))
 
 (lib/check
   [part1 sample] 5
