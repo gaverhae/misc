@@ -38,8 +38,8 @@
               (repeats? tc b) length
               :else
               (let [next-char (get b length)]
-                (recur (concat to-check
-                               (append-char tc next-char)))))))))
+                (recur (doall (concat to-check
+                                      (append-char tc next-char))))))))))
 
 (defn part1
   [input]
@@ -49,10 +49,14 @@
 
 (defn part2
   [input]
-  input)
+  (->> input
+       (apply str)
+       one-barcode))
 
 (lib/check
   [part1 sample] 16
   [part1 puzzle] 8027
-  #_#_[part2 sample] 0
+  [part2 ["rro??" "?g" "?g???" "??r?????" "??g?" "??"
+          "yy?v?o" "???v" "b?g??" "?y??v?or" "????r?o"
+          "??" "?????" "?r??v?r"]] 16
   #_#_[part2 puzzle] 0)
