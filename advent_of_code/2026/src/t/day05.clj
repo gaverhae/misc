@@ -23,7 +23,8 @@
                                     [:swap a b]
                                     (if (= "[oct]" b)
                                       [:oct]
-                                      [:div 10])))))))))))))
+                                      [:div 10])))))))))))
+       first))
 
 (defn apply-op
   [base op]
@@ -38,14 +39,23 @@
 
 (defn part1
   [input]
-  input)
+  (loop [steps 0
+         attainable #{0}]
+    (if (= steps 3)
+      (reduce + 0 attainable)
+      (recur (inc steps)
+             (->> attainable
+                  (mapcat (fn [base]
+                            (map (partial apply-op base) input)))
+                  set
+                  (set/union attainable))))))
 
 (defn part2
   [input]
   input)
 
 (lib/check
-  [part1 sample] 0
-  #_#_[part1 puzzle] 0
+  [part1 sample] 4268
+  [part1 puzzle] 25131
   #_#_[part2 sample] 0
   #_#_[part2 puzzle] 0)
