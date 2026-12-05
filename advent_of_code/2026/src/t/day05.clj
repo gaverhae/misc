@@ -52,10 +52,20 @@
 
 (defn part2
   [input]
-  input)
+  (loop [pre #{}
+         cur #{0}]
+    (if (= pre cur)
+      (reduce + 0 cur)
+      (recur cur
+             (->> cur
+                  (mapcat (fn [base]
+                            (map (partial apply-op base) input)))
+                  (filter (fn [b] (< b 10000)))
+                  set
+                  (set/union cur))))))
 
 (lib/check
   [part1 sample] 4268
   [part1 puzzle] 25131
-  #_#_[part2 sample] 0
-  #_#_[part2 puzzle] 0)
+  [part2 sample] 35332647
+  [part2 puzzle] 40235559)
