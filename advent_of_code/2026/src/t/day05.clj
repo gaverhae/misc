@@ -7,24 +7,17 @@
 
 (defn parse
   [lines]
-  (->> lines
-       (map (fn [l]
-              (let [buttons (string/split l #" ")]
-                (->> buttons
-                     (map (fn [b]
-                            (re-matches #"\[(\d)\]" b)
-                            (if-let [[_ n] (re-matches #"\[(\d)\]" b)]
-                              [:input (->long (str n))]
-                              (if-let [[_ n] (re-matches #"\[\*(\d)\]" b)]
-                                [:mult (->long (str n))]
-                                (if-let [[_ n] (re-matches #"\[/(\d)\]" b)]
-                                  [:div (->long (str n))]
-                                  (if-let [[_ a b] (re-matches #"\[(\d)->(\d)\]" b)]
-                                    [:swap a b]
-                                    (if (= "[oct]" b)
-                                      [:oct]
-                                      [:div 10])))))))))))
-       first))
+  (let [line (first lines)]
+    (->> (string/split line #" ")
+         (map (fn [s] (subs s 1 (dec (count s)))))
+         (map (fn [b]
+                (cond
+                  (= 1 (count b)) [:input (->long b)]
+                  (= "oct" b) [:oct]
+                  (= "bksp" b) [:div 10]
+                  (= \* (first b)) [:mult (->long (str (second b)))]
+                  (= \/ (first b)) [:div (->long (str (second b)))]
+                  :else [:swap (first b) (last b)]))))))
 
 (defn apply-op
   [base op]
