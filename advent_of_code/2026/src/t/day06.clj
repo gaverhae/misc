@@ -21,16 +21,36 @@
                          to))
                {})))
 
+(defn find-contour
+  [connections]
+  (let [corners (->> connections
+                     (filter (fn [[from to]] (= 2 (count to))))
+                     (map key)
+                     set)]
+    (loop [contour-so-far #{(first corners)}]
+      (if (set/subset? corners contour-so-far)
+        contour-so-far
+        (recur (set/union
+                 contour-so-far
+                 (->> contour-so-far
+                      (mapcat (fn [cell]
+                                (->> (connections cell)
+                                     (filter #(>= 3 (count (connections %)))))))
+                      set)))))))
+
 (defn part1
   [input]
-  input)
+  (loop [cur input]
+    (if (= 1 (count cur))
+      (key (first cur))
+      (recur (reduce dissoc cur (find-contour cur))))))
 
 (defn part2
   [input]
   input)
 
 (lib/check
-  [part1 sample] 0
-  #_#_[part1 puzzle] 0
+  [part1 sample] 6
+  [part1 puzzle] 0
   #_#_[part2 sample] 0
   #_#_[part2 puzzle] 0)
