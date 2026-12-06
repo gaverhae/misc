@@ -130,6 +130,21 @@
               [idx [x (- y)]]))
        (into {})))
 
+(defn recenter
+  [idx->pos]
+  (let [min-x (->> idx->pos
+                   (map val)
+                   (map second)
+                   (apply min))
+        min-y (->> idx->pos
+                   (map val)
+                   (map first)
+                   (apply min))]
+    (->> idx->pos
+         (map (fn [[idx [y x]]]
+                [idx [(- y min-y) (- x min-x)]]))
+         (into {}))))
+
 (defn part2
   [connections idx->pos quest]
   (let [contour-positions (assign-positions connections)
@@ -163,7 +178,9 @@
         possible-maps (->> [filled-in (horiz filled-in) (vertical filled-in)]
                            (mapcat (fn [p]
                                      [p (rotate p) (rotate (rotate p))
-                                      (rotate (rotate (rotate p)))])))
+                                      (rotate (rotate (rotate p)))]))
+                           (map recenter)
+                           set)
         [y1 x1] (idx->pos 1)
         [y2 x2] (idx->pos 2)
         [y3 x3] (idx->pos 3)
