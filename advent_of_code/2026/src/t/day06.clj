@@ -86,6 +86,32 @@
 ;   [connections]
 ;   (let [corners
 
+(defn horiz
+  [idx->pos]
+  (let [min-x (->> idx->pos
+                   (map val)
+                   (map second)
+                   (apply min))
+        max-x (->> idx->pos
+                   (map val)
+                   (map second)
+                   (apply max))
+        offset (- max-x min-x)]
+    (assert (> max-x min-x))
+    (assert (zero? min-x))
+    (->> idx->pos
+         (map (fn [[idx [y x]]]
+                [idx [y (- offset x)]]))
+         (into {}))))
+
+(defn rotate
+  [idx->pos]
+  (prn [:rot idx->pos])
+  (->> idx->pos
+       (map (fn [[idx [y x]]]
+              [idx [x (- y)]]))
+       (into {})))
+
 (defn part2
   [connections idx->pos quest]
   (let [contour-positions (assign-positions connections)
@@ -115,8 +141,14 @@
                                               (prn acc pos idx)
                                               (assoc acc pos idx))
                                             pos->idx))
-                               (inc y)))))]
-    filled-in)
+                               (inc y)))))
+        possible-maps (->> [filled-in (horiz filled-in)]
+                           (mapcat (fn [p]
+                                     [p (rotate p) (rotate (rotate p))
+                                      (rotate (rotate (rotate p)))])))]
+    (assert (= (count possible-maps)
+               (count (set possible-maps))))
+    possible-maps)
   #_(assert (->> pos->idx
                (every? (fn [[pos idx]]
                          (not= 4 (count (connections (first idx)))))))
