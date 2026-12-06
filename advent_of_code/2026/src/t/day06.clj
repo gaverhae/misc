@@ -52,12 +52,13 @@
                                           (map (fn [nxt] (conj t nxt))))))))))
 
 (defn part2
-  [connections pos->idx quest]
-  (assert (->> pos->idx
+  [connections idx->pos quest]
+  (prn [:c (count (connections 1)) (count (connections 2)) (count (connections 3))])
+  #_(assert (->> pos->idx
                (every? (fn [[pos idx]]
                          (not= 4 (count (connections (first idx)))))))
           "Initial positions need to be on sides.")
-  (assert (let [idx->pos (->> pos->idx
+  #_(assert (let [idx->pos (->> pos->idx
                               (keep (fn [[pos idxs]]
                                       (when (= 1 (count idxs))
                                         [(first idxs) pos])))
@@ -67,8 +68,8 @@
                 [y3 x3] (idx->pos 3)]
             (and (not= y1 y2)
                  (not= x1 x2))))
-  (prn [:c (connections 1)])
-  (let [path-1-to-2 (find-path 1 2 connections)
+  #_(prn [:c (connections 1)])
+  #_(let [path-1-to-2 (find-path 1 2 connections)
         contour (loop [pos->idx pos->idx]
                   (let [idx->pos (->> pos->idx
                                       (keep (fn [[pos idxs]]
@@ -114,5 +115,5 @@
 (lib/check
   [part1 sample] 6
   [part1 puzzle] 1252
-  [part2 sample {[11 20] #{1}, [10 22] #{2}, [12 20] #{3}} 7] [12 22]
-  [part2 puzzle {[47 30] #{1}, [29 59] #{2}, [56 35] #{3}} 2026] 0)
+  [part2 sample {1 [11 20], 2 [10 22], 3 [12 20]} 7] [12 22]
+  [part2 puzzle {1 [47 30], 2 [29 59], 3 [56 35]} 2026] 0)
