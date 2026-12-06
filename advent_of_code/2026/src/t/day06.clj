@@ -24,7 +24,6 @@
 (defn part1
   [input]
   (loop [cur input]
-    (prn [:size (count cur)])
     (if (= 1 (count cur))
       (key (first cur))
       (let [contour (->> cur
@@ -36,12 +35,50 @@
                            [from (set/difference to contour)]))
                     (into {})))))))
 
+(defn find-path
+  [from to connections]
+  (loop [to-check (conj clojure.lang.PersistentQueue/EMPTY [from])]
+    (let [[t to-check] ((juxt peek pop) to-check)
+          final-pos (peek t)]
+    (if (= to final-pos)
+      t
+      (recur (reduce conj to-check (->> (connections final-pos)
+                                        (map (fn [nxt] (conj t nxt))))))))))
+
 (defn part2
-  [input]
-  input)
+  [input pos->idx quest]
+  (prn input)
+  (let [path-1-to-2 (find-path 1 2 input)
+        path-2-to-3 (find-path 2 3 input)]
+    #_(loop [pos->idx pos->idx]
+      (prn [:size (count pos->idx) :v pos->idx])
+      (let [idx->pos (->> pos->idx
+                          (keep (fn [[pos idxs]]
+                                  (when (= 1 (count idxs))
+                                    [(first idxs) pos])))
+                          (into {}))]
+        (or (get idx->pos quest)
+            (>= (count pos->idx) 20)
+            (recur (->> pos->idx
+                        (mapcat (fn [[[y x] idxs]]
+                                  (when-let [options (->> idxs
+                                                          (mapcat input)
+                                                          (remove idx->pos)
+                                                          set)]
+                                    (->> [[(inc y) x] [(dec y) x] [y (inc x)] [y (dec x)]]
+                                         (remove (fn [p]
+                                                   (= 1 (count (pos->idx p)))))
+                                         (map (fn [p] [p options]))))))
+                        (reduce (fn [acc [pos constraints]]
+                                  (prn [:reduce acc pos constraints])
+                                  (update acc
+                                          pos
+                                          (fn [a b] (if-not a b (set/intersection a b)))
+                                          constraints))
+                                pos->idx))))))))
 
 (lib/check
   [part1 sample] 6
   [part1 puzzle] 1252
-  #_#_[part2 sample] 0
+  [part2 sample {[11 20] #{1}, [10 22] #{2}, [12, 20] #{3}} 7] [12 22]
   #_#_[part2 puzzle] 0)
