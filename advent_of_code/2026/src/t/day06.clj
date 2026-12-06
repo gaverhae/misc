@@ -46,9 +46,14 @@
                                         (map (fn [nxt] (conj t nxt))))))))))
 
 (defn part2
-  [input pos->idx quest]
-  (prn input)
-  (let [path-1-to-2 (find-path 1 2 input)
+  [connections pos->idx quest]
+  (assert (->> pos->idx
+               (every? (fn [[pos idx]]
+                         (not= 4 (count (connections idx))))))
+          "Initial positions need to be on sides.")
+  [(Math/sqrt (count connections))]
+  #_(prn input)
+  #_(let [path-1-to-2 (find-path 1 2 input)
         path-2-to-3 (find-path 2 3 input)]
     #_(loop [pos->idx pos->idx]
       (prn [:size (count pos->idx) :v pos->idx])
@@ -80,5 +85,5 @@
 (lib/check
   [part1 sample] 6
   [part1 puzzle] 1252
-  [part2 sample {[11 20] #{1}, [10 22] #{2}, [12, 20] #{3}} 7] [12 22]
-  #_#_[part2 puzzle] 0)
+  [part2 sample {[11 20] #{1}, [10 22] #{2}, [12 20] #{3}} 7] [12 22]
+  [part2 puzzle {[47 30] #{1}, [29 59] #{2}, [56 35] #{3}} 2026] 0)
