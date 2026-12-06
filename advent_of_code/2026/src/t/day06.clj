@@ -104,6 +104,24 @@
                 [idx [y (- offset x)]]))
          (into {}))))
 
+(defn vertical
+  [idx->pos]
+  (let [min-y (->> idx->pos
+                   (map val)
+                   (map first)
+                   (apply min))
+        max-y (->> idx->pos
+                   (map val)
+                   (map first)
+                   (apply max))
+        offset (- max-y min-y)]
+    (assert (> max-y min-y))
+    (assert (zero? min-y))
+    (->> idx->pos
+         (map (fn [[idx [y x]]]
+                [idx [(- offset y) x]]))
+         (into {}))))
+
 (defn rotate
   [idx->pos]
   (prn [:rot idx->pos])
@@ -142,12 +160,14 @@
                                               (assoc acc pos idx))
                                             pos->idx))
                                (inc y)))))
-        possible-maps (->> [filled-in (horiz filled-in)]
+        possible-maps (->> [filled-in (horiz filled-in) (vertical filled-in)]
                            (mapcat (fn [p]
                                      [p (rotate p) (rotate (rotate p))
                                       (rotate (rotate (rotate p)))])))]
     (assert (= (count possible-maps)
                (count (set possible-maps))))
+    (prn (count possible-maps))
+    (prn (count (set possible-maps)))
     possible-maps)
   #_(assert (->> pos->idx
                (every? (fn [[pos idx]]
