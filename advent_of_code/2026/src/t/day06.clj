@@ -35,25 +35,39 @@
                            [from (set/difference to contour)]))
                     (into {})))))))
 
-(defn find-path
-  [from to connections]
-  (loop [to-check (conj clojure.lang.PersistentQueue/EMPTY [from])]
-    (let [[t to-check] ((juxt peek pop) to-check)
-          final-pos (peek t)]
-      (prn [:t t])
-      (Thread/sleep 100)
-      (if (= to final-pos)
-        t
-        (recur (reduce conj to-check (->> (connections final-pos)
-                                          (remove (fn [p]
-                                                    (= 4 (count (connections p)))))
-                                          (remove (fn [p]
-                                                    (contains? (set t) p)))
-                                          (map (fn [nxt] (conj t nxt))))))))))
+(defn contour-path
+  [connections]
+  (let [first-corner (->> connections
+                          (filter (fn [[from to]] (= 2 (count to))))
+                          ffirst)]
+    (loop [path-so-far [first-corner]]
+      (let [pos (peek path-so-far)
+            next-pos (->> (connections pos)
+                          (remove (fn [p] (= 4 (count (connections p)))))
+                          (remove (fn [p] (contains? (set path-so-far) p)))
+                          first)]
+        (if (nil? next-pos)
+          path-so-far
+          (recur (conj path-so-far next-pos)))))))
+
+;   (loop [to-check (conj clojure.lang.PersistentQueue/EMPTY [from])]
+;     (let [[t to-check] ((juxt peek pop) to-check)
+;           pos (peek t)]
+;       (if (= to pos)
+;         t
+;         (recur (reduce conj to-check (->> (connections pos)
+;                                           ;; stay on the side
+;                                           ;; don't go back
+;                                           (map (fn [nxt] (conj t nxt))))))))))
+;
+; (defn set-coordinates
+;   [connections]
+;   (let [corners
 
 (defn part2
   [connections idx->pos quest]
   (prn [:c (count (connections 1)) (count (connections 2)) (count (connections 3))])
+  (contour-path connections)
   #_(assert (->> pos->idx
                (every? (fn [[pos idx]]
                          (not= 4 (count (connections (first idx)))))))
