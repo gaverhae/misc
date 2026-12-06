@@ -145,6 +145,13 @@
                 [idx [(- y min-y) (- x min-x)]]))
          (into {}))))
 
+(defn translate
+  [idx->pos dy dx]
+  (->> idx->pos
+       (map (fn [[idx [y x]]]
+              [idx [(+ y dy) (+ x dx)]]))
+       (into {})))
+
 (defn part2
   [connections idx->pos quest]
   (let [contour-positions (assign-positions connections)
@@ -194,9 +201,13 @@
                                                   (= (- yy3 yy2) (- y3 y2))
                                                   (= (- xx2 xx1) (- x2 x1))
                                                   (= (- xx3 xx1) (- x3 x1))
-                                                  (= (- xx3 xx2) (- x3 x2)))))))]
-
-
+                                                  (= (- xx3 xx2) (- x3 x2)))))))
+        oriented (first correct-orientation)
+        [yy1 xx1] (oriented 1)
+        [yy2 xx2] (oriented 2)
+        [yy3 xx3] (oriented 3)]
+    (assert (= (- yy1 y1) (- yy2 y2) (- yy3 y3)))
+    (assert (= (- xx1 x1) (- xx2 x2) (- xx3 x3)))
     (assert (= (count possible-maps)
                (count (set possible-maps))))
     (prn (count possible-maps))
