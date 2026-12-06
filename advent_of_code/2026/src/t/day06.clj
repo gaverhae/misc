@@ -163,12 +163,29 @@
         possible-maps (->> [filled-in (horiz filled-in) (vertical filled-in)]
                            (mapcat (fn [p]
                                      [p (rotate p) (rotate (rotate p))
-                                      (rotate (rotate (rotate p)))])))]
+                                      (rotate (rotate (rotate p)))])))
+        [y1 x1] (idx->pos 1)
+        [y2 x2] (idx->pos 2)
+        [y3 x3] (idx->pos 3)
+        correct-orientation (->> possible-maps
+                                 (filter (fn [m]
+                                           (let [[yy1 xx1] (m 1)
+                                                 [yy2 xx2] (m 2)
+                                                 [yy3 xx3] (m 3)]
+                                             (and (= (- yy2 yy1) (- y2 y1))
+                                                  (= (- yy3 yy1) (- y3 y1))
+                                                  (= (- yy3 yy2) (- y3 y2))
+                                                  (= (- xx2 xx1) (- x2 x1))
+                                                  (= (- xx3 xx1) (- x3 x1))
+                                                  (= (- xx3 xx2) (- x3 x2)))))))]
+
+
     (assert (= (count possible-maps)
                (count (set possible-maps))))
     (prn (count possible-maps))
     (prn (count (set possible-maps)))
-    possible-maps)
+    possible-maps
+    correct-orientation)
   #_(assert (->> pos->idx
                (every? (fn [[pos idx]]
                          (not= 4 (count (connections (first idx)))))))
