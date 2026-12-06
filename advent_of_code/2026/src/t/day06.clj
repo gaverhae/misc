@@ -215,7 +215,8 @@
     (prn (count (set possible-maps)))
     possible-maps
     correct-orientation
-    (translate oriented (- dy) (- dx)))
+    (get (translate oriented (- dy) (- dx))
+         quest))
   #_(assert (->> pos->idx
                (every? (fn [[pos idx]]
                          (not= 4 (count (connections (first idx)))))))
@@ -274,4 +275,4 @@
   [part1 sample] 6
   [part1 puzzle] 1252
   [part2 sample {1 [11 20], 2 [10 22], 3 [12 20]} 7] [12 22]
-  #_#_[part2 puzzle {1 [47 30], 2 [29 59], 3 [56 35]} 2026] 0)
+  [part2 puzzle {1 [47 30], 2 [29 59], 3 [56 35]} 2026] [42 40])
