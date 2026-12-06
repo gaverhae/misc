@@ -205,7 +205,8 @@
         oriented (first correct-orientation)
         [yy1 xx1] (oriented 1)
         [yy2 xx2] (oriented 2)
-        [yy3 xx3] (oriented 3)]
+        [yy3 xx3] (oriented 3)
+        [dy dx] [(- yy1 y1) (- xx1 x1)]]
     (assert (= (- yy1 y1) (- yy2 y2) (- yy3 y3)))
     (assert (= (- xx1 x1) (- xx2 x2) (- xx3 x3)))
     (assert (= (count possible-maps)
@@ -213,7 +214,8 @@
     (prn (count possible-maps))
     (prn (count (set possible-maps)))
     possible-maps
-    correct-orientation)
+    correct-orientation
+    (translate oriented (- dy) (- dx)))
   #_(assert (->> pos->idx
                (every? (fn [[pos idx]]
                          (not= 4 (count (connections (first idx)))))))
