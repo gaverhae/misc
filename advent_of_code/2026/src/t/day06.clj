@@ -40,23 +40,51 @@
   (loop [to-check (conj clojure.lang.PersistentQueue/EMPTY [from])]
     (let [[t to-check] ((juxt peek pop) to-check)
           final-pos (peek t)]
-    (if (= to final-pos)
-      t
-      (recur (reduce conj to-check (->> (connections final-pos)
-                                        (map (fn [nxt] (conj t nxt))))))))))
+      (prn [:t t])
+      (Thread/sleep 100)
+      (if (= to final-pos)
+        t
+        (recur (reduce conj to-check (->> (connections final-pos)
+                                          (remove (fn [p]
+                                                    (= 4 (count (connections p)))))
+                                          (remove (fn [p]
+                                                    (contains? (set t) p)))
+                                          (map (fn [nxt] (conj t nxt))))))))))
 
 (defn part2
   [connections pos->idx quest]
   (assert (->> pos->idx
                (every? (fn [[pos idx]]
-                         (not= 4 (count (connections idx))))))
+                         (not= 4 (count (connections (first idx)))))))
           "Initial positions need to be on sides.")
-  [(Math/sqrt (count connections))]
-  #_(prn input)
-  #_(let [path-1-to-2 (find-path 1 2 input)
-        path-2-to-3 (find-path 2 3 input)]
-    #_(loop [pos->idx pos->idx]
-      (prn [:size (count pos->idx) :v pos->idx])
+  (assert (let [idx->pos (->> pos->idx
+                              (keep (fn [[pos idxs]]
+                                      (when (= 1 (count idxs))
+                                        [(first idxs) pos])))
+                              (into {}))
+                [y1 x1] (idx->pos 1)
+                [y2 x2] (idx->pos 2)
+                [y3 x3] (idx->pos 3)]
+            (and (not= y1 y2)
+                 (not= x1 x2))))
+  (prn [:c (connections 1)])
+  (let [path-1-to-2 (find-path 1 2 connections)
+        contour (loop [pos->idx pos->idx]
+                  (let [idx->pos (->> pos->idx
+                                      (keep (fn [[pos idxs]]
+                                              (when (= 1 (count idxs))
+                                                [(first idxs) pos])))
+                                      (into {}))]))]
+    path-1-to-2)
+  #_(let [contour (->> connections
+                     (filter (fn [[from to]] (not= 4 (count to))))
+                     (map key)
+                     set)
+        corners (->> connections
+                     (filter (fn [[from to]] (= 2 (count to))))
+                     (map key)
+                     set)]
+    (loop [pos->idx pos->idx]
       (let [idx->pos (->> pos->idx
                           (keep (fn [[pos idxs]]
                                   (when (= 1 (count idxs))
@@ -81,6 +109,7 @@
                                           (fn [a b] (if-not a b (set/intersection a b)))
                                           constraints))
                                 pos->idx))))))))
+
 
 (lib/check
   [part1 sample] 6
