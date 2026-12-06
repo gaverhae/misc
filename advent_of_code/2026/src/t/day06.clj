@@ -92,18 +92,36 @@
         [max-y max-x] (->> contour-positions
                            (map key)
                            sort
-                           last)]
-    [max-y max-x]
-    contour-positions)
+                           last)
+        filled-in (loop [pos->idx contour-positions
+                         y 1]
+                    (let [idx->pos (->> pos->idx
+                                        (map (fn [[pos idx]] [idx pos]))
+                                        (into {}))]
+                      (if (= y max-y)
+                        idx->pos
+                        (recur (->> (range 1 max-x)
+                                    (map (fn [x]
+                                           (let [idx-above (get pos->idx [(dec y) x])
+                                                 possible-values (->> (connections idx-above)
+                                                                      (remove idx->pos))]
+                                             (assert (= 1 (count possible-values))
+                                                     (pr-str [:pv possible-values
+                                                              :ip idx->pos
+                                                              :pi pos->idx]))
+                                             [[y x] (first possible-values)])))
+                                    (reduce (fn [acc [pos idx]]
+                                              (assert (nil? (acc pos)))
+                                              (prn acc pos idx)
+                                              (assoc acc pos idx))
+                                            pos->idx))
+                               (inc y)))))]
+    filled-in)
   #_(assert (->> pos->idx
                (every? (fn [[pos idx]]
                          (not= 4 (count (connections (first idx)))))))
           "Initial positions need to be on sides.")
-  #_(assert (let [idx->pos (->> pos->idx
-                              (keep (fn [[pos idxs]]
-                                      (when (= 1 (count idxs))
-                                        [(first idxs) pos])))
-                              (into {}))
+  #_(assert (let [idx->pos
                 [y1 x1] (idx->pos 1)
                 [y2 x2] (idx->pos 2)
                 [y3 x3] (idx->pos 3)]
@@ -157,4 +175,4 @@
   [part1 sample] 6
   [part1 puzzle] 1252
   [part2 sample {1 [11 20], 2 [10 22], 3 [12 20]} 7] [12 22]
-  [part2 puzzle {1 [47 30], 2 [29 59], 3 [56 35]} 2026] 0)
+  #_#_[part2 puzzle {1 [47 30], 2 [29 59], 3 [56 35]} 2026] 0)
