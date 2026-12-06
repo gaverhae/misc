@@ -57,19 +57,20 @@
   (let [path (contour-path connections)
         corner? (fn [idx] (= 2 (count (connections idx))))
         turn-right {[0 1] [1 0], [1 0] [0 -1], [0 -1] [-1 0], [-1 0] [0 1]}]
-    (loop [to-walk (rest path)
+    (loop [to-walk path
            [y x] [0 0]
-           [dy dx] [0 1]
-           pos->idx {[0 0] (first path)}]
+           [dy dx] [-1 0]
+           pos->idx {}]
       (if (empty? to-walk)
         pos->idx
-        (let [[idx & to-walk] to-walk]
-          (recur to-walk
-                 [(+ y dy) (+ x dx)]
-                 (if (corner? idx)
-                   (turn-right [dy dx])
-                   [dy dx])
-                 (assoc pos->idx [y x] idx)))))))
+        (let [[idx & to-walk] to-walk
+              [dy dx] (if (corner? idx)
+                        (turn-right [dy dx])
+                        [dy dx])]
+              (recur to-walk
+                     [(+ y dy) (+ x dx)]
+                     [dy dx]
+                     (assoc pos->idx [y x] idx)))))))
 
 ;   (loop [to-check (conj clojure.lang.PersistentQueue/EMPTY [from])]
 ;     (let [[t to-check] ((juxt peek pop) to-check)
@@ -92,7 +93,8 @@
                            (map key)
                            sort
                            last)]
-    [max-y max-x])
+    [max-y max-x]
+    contour-positions)
   #_(assert (->> pos->idx
                (every? (fn [[pos idx]]
                          (not= 4 (count (connections (first idx)))))))
