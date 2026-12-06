@@ -7,7 +7,19 @@
 
 (defn parse
   [lines]
-  lines)
+  (->> lines
+       (map (fn [line]
+              (let [[_ from to] (re-matches #"(\d+)-(\d+(,\d+)*)" line)
+                    to (string/split to #",")]
+                [(->long from) (mapv ->long to)])))
+       (reduce (fn [acc [from to]]
+                 (reduce (fn [acc t]
+                           (-> acc
+                               (update from (fnil conj #{}) t)
+                               (update t (fnil conj #{}) from)))
+                         acc
+                         to))
+               {})))
 
 (defn part1
   [input]
