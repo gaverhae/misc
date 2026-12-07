@@ -52,7 +52,9 @@
   (loop [resolved {}
          to-expand (conj clojure.lang.PersistentQueue/EMPTY [:find label])
          seen? #{}]
-    (prn resolved)
+    (prn [:resolved (count resolved) :to-expand (count to-expand)])
+    (let [t (peek to-expand)]
+      (prn [:t t (boolean (seen? t))]))
     (cond
       (contains? resolved label) (get resolved label)
       (empty? to-expand) :error
@@ -119,4 +121,4 @@
 (lib/check
   [part1 sample] [10185 13797]
   [part1 puzzle] [15794 14080]
-  #_#_[part2 puzzle] 0)
+  [part2 puzzle] 0)
