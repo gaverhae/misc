@@ -72,12 +72,16 @@
                                                   #_=> [:lit [(/ y 2) (/ x 2)]]
                                                   _ #_=> c)))))))]
                  [exprs r]))]
-    (loop [[exprs r] [exprs {}]]
-      (prn [:exprs exprs :r r])
+    (loop [old nil
+           [exprs r] [exprs {}]]
+      (prn [:exprs exprs])
+      (prn [:r r])
       (Thread/sleep 1000)
       (if (contains? r label)
         (get r label)
-        (recur (step exprs r))))))
+        (if (= old exprs)
+          :error
+          (recur exprs (step exprs r)))))))
 
 (defn part1
   [input]
@@ -89,5 +93,5 @@
 
 (lib/check
   [part1 sample] [10185 13797]
-  #_#_[part1 puzzle] [15794 14080]
+  [part1 puzzle] [15794 14080]
   #_#_[part2 puzzle] 0)
