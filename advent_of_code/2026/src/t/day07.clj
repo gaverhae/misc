@@ -5,9 +5,33 @@
             [instaparse.core :refer [parser]]
             [t.lib :as lib :refer [->long]]))
 
+(def p
+  (parser
+    "S := is-at | is-from | between
+     is-at := name <' is at '> num <','> num
+     is-from := name <' is '> num <','> num <' from '> name
+     between := name <' is between '> name <' and '> name
+     name := #'[^ ]+'
+     num := #'[-+]?\\d+'"))
+
+(p "A is at 10606,13707")
+[:S [:is-at [:name "A"] [:num "10606"] [:num "13707"]]]
+(p "B is +17,-161 from A")
+[:S [:is-from [:name "B"] [:num "+17"] [:num "-161"] [:name "A"]]]
+(p "SHOVEL is between F and C")
+[:S [:between [:name "SHOVEL"] [:name "F"] [:name "C"]]]
+
 (defn parse
   [lines]
-  lines)
+  (->> lines
+       (mapv (fn [line]
+               (match (second (p line))
+                 [:is-at [:name a] [:num y] [:num x]]
+                 #_=> [:is-at a [(->long y) (->long x)]]
+                 [:is-from [:name a] [:num dy] [:num dx] [:name b]]
+                 #_=> [:is-from a b [(->long dy) (->long dx)]]
+                 [:between [:name a] [:name b] [:name c]]
+                 #_=> [:between a [b c]])))))
 
 (defn part1
   [input]
