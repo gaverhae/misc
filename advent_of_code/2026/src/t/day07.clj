@@ -34,14 +34,37 @@
                 [:between [:name a] [:name b] [:name c]]
                 #_=> [:= [:ref a] [:div [:+ [:ref b] [:ref c]]]])))))
 
+(defn v
+  [op [y1 x1] [y2 x2]]
+  [(op y1 y2) (op x1 x2)])
+
 (defn simplify-expr
   [expression]
   (->> expression
        (postwalk
          (fn [form]
            (match form
-             [:+ [:lit [y1 x1]] [:lit [y2 x2]]] [:lit [(+ y1 y2) (+ x1 x2)]]
+             [:+ a [:lit [0 0]]] a
+             [:+ [:lit [0 0]] a] a
+             [:- a [:lit [0 0]]] a
+             [:- [:lit [0 0]] a] a
+             [:+ [:lit a] [:lit b]] [:lit (v + a b)]
+             [:+ [:+ [:ref r] [:lit a]] [:lit b]] [:+ [:ref r] [:lit (v + a b)]]
+             [:= [:+ lhs [:lit x]] [:+ rhs [:lit y]]] [:= lhs [:+ rhs [:- [:lit y] [:lit x]]]]
              [:div [:lit [y x]]] [:lit [(/ y 2) (/ x 2)]]
+             [:= lhs [:+ [:ref r] rhs]] [:= [:ref r] [:- lhs rhs]]
+             [:= lhs [:+ rhs [:ref r]]] [:= [:ref r] [:- lhs rhs]]
+             [:= [:div a] [:div b]] [:= a b]
+             [:= [:+ [:div a] [:div b]] [:+ [:div c] [:div d]]] [:= [:+ a b] [:+ c d]]
+             [:= [:+ [:ref r] lhs] rhs] [:= [:ref r] [:- rhs lhs]]
+             [:div [:+ a b]] [:+ [:div a] [:div b]]
+             [:- [:+ [:ref r] [:lit a]] [:lit b]] [:+ [:ref r] [:lit (v - a b)]]
+             [:= [:+ [:div [:ref r1]] [:div [:ref r2]]] a] [:= [:ref r1] [:mult [:- a [:div [:ref r2]]]]]
+             [:= a [:+ [:div [:ref r1]] [:div [:ref r2]]]] [:= [:ref r1] [:mult [:- a [:div [:ref r1]]]]]
+             [:div [:mult a]] a
+
+
+
              _ form)))))
 
 (defn replace-expr
@@ -58,19 +81,22 @@
 
 (defn solve
   [exprs label]
-  (loop [old nil
-         exprs (into mt-q exprs)]
-    (prn [:plop (seq exprs)])
-    (if (= old exprs)
-      [:error (seq exprs)]
-      (let [old exprs
-            [expr exprs] ((juxt peek pop) exprs)]
-        (match expr
-          [:= [:ref label] [:lit a]] a
-          [:= [:ref label] a] (recur old (conj exprs [:= [:ref label] (simplify-expr a)]))
-          [:= [:ref r] a] (recur old (->> exprs (map (replace-expr r a)) (into mt-q)))
-          _ (prn [:expr expr]))))))
-
+  (loop [exprs (into mt-q exprs)
+         last-expr nil]
+    (let [[expr exprs] ((juxt peek pop) exprs)]
+      (match expr
+        [:= [:ref label] [:lit a]] a
+        [:= [:ref label] a] (if (= expr last-expr)
+                              :error
+                              (recur (conj exprs (simplify-expr expr))
+                                     expr))
+        [:= [:ref r] a] (recur (->> exprs (map (replace-expr r a)) (into mt-q))
+                               last-expr)
+        _ (let [se (simplify-expr expr)]
+            (when (= se expr)
+              (prn [:expr expr]))
+            (recur (conj exprs (simplify-expr expr))
+                   last-expr))))))
 
   #_(let [set-value? (fn [e]
                      (match e
@@ -193,8 +219,6 @@
               (recur exprs (step exprs m))))
           (recur exprs (step exprs m))))))
 
-
-
 (defn part1
   [input]
   (solve input "SHOVEL"))
@@ -205,5 +229,5 @@
 
 (lib/check
   [part1 sample] [10185 13797]
-  #_#_[part1 puzzle] [15794 14080]
+  [part1 puzzle] [15794 14080]
   #_#_[part2 puzzle] 0)
