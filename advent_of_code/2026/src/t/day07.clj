@@ -34,9 +34,19 @@
                 #_=> [a [:between [b c]]])))
        (into {})))
 
-(defn part1
-  [input])
+(defn resolve-position
+  [rules label]
+  (match (get rules label)
+    [:is-at p] p
+    [:is-from a [dy dx]] (let [[y x] (resolve-position rules a)]
+                           [(+ y dy) (+ x dx)])
+    [:between [a b]] (let [[ya xa] (resolve-position rules a)
+                           [yb xb] (resolve-position rules b)]
+                       [(/ (+ ya yb) 2) (/ (+ xa xb) 2)])))
 
+(defn part1
+  [input]
+  (resolve-position input "SHOVEL"))
 
 (defn part2
   [input]
