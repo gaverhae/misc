@@ -44,14 +44,24 @@
        (postwalk
          (fn [form]
            (match [form]
+             [[:+ a]] a
              [[:- a b]] [:+ a [:- b]]
-             [[:+ a [:+ b c]]] [:+ a b c]
-             [[:+ [:+ a b] c]] [:+ a b c]
-             [([:+ [:lit a] [:lit b] & r] :seq)] (apply vector :+ [:lit (v + a b)] r)
+             [[:- [:lit [y x]]]] [:lit [(- y) (- x)]]
+
              [[:+ a [:lit [0 0]]]] a
              [[:+ [:lit [0 0]] a]] a
              [[:- a [:lit [0 0]]]] a
              [[:- [:lit [0 0]] a]] a
+
+             [[:+ a [:+ b c]]] [:+ a b c]
+             [[:+ [:+ a b] c]] [:+ a b c]
+
+             [([:+ [:lit a] [:lit b] & r] :seq)] (apply vector :+ [:lit (v + a b)] r)
+             [([:+ a b c & r] :seq)] (let [terms (cons a (cons b (cons c r)))
+                                           lit? (fn [t] (= :lit (first t)))
+                                           lits (->> terms (filter lit?))
+                                           others (->> terms (remove lit?))]
+                                       (apply vector :+ (concat lits others)))
              [[:+ [:lit a] [:lit b]]] [:lit (v + a b)]
              [[:- [:lit a] [:lit b]]] [:lit (v - a b)]
              [[:+ [:+ [:ref r] [:lit a]] [:lit b]]] [:+ [:ref r] [:lit (v + a b)]]
@@ -62,17 +72,23 @@
              [[:= [:div a] [:div b]]] [:= a b]
              [[:= [:+ [:div a] [:div b]] [:+ [:div c] [:div d]]]] [:= [:+ a b] [:+ c d]]
              [[:= [:+ [:ref r] lhs] rhs]] [:= [:ref r] [:- rhs lhs]]
-             [[:div [:+ a b]]] [:+ [:div a] [:div b]]
+             [([:div [:+ & r]] :seq)] (apply vector :+ (->> r (map (fn [t] [:div t]))))
+             [([:mult [:+ & r]] :seq)] (apply vector :+ (->> r (map (fn [t] [:mult t]))))
              [[:- [:+ [:ref r] [:lit a]] [:lit b]]] [:+ [:ref r] [:lit (v - a b)]]
              [[:= [:+ [:div [:ref r1]] [:div [:ref r2]]] a]] [:= [:ref r1] [:mult [:- a [:div [:ref r2]]]]]
              [[:= a [:+ [:div [:ref r1]] [:div [:ref r2]]]]] [:= [:ref r1] [:mult [:- a [:div [:ref r1]]]]]
              [[:div [:mult a]]] a
+             [[:mult [:div a]]] a
              [[:mult [:lit [y x]]]] [:lit [(* y 2) (* x 2)]]
              [[:= [:lit a] [:+ rhs [:lit b]]]] [:= rhs [:- [:lit a] [:lit b]]]
              [[:= [:- lhs [:lit x]] [:- rhs [:lit y]]]] [:= lhs [:+ rhs [:- [:lit x] [:lit y]]]]
              [[:mult [:- a b]]] [:- [:mult a] [:mult b]]
              [[:= [:lit x] [:- [:+ [:lit y] [:div [:ref r]]] [:lit z]]]] [:= [:ref r] [:mult [:+ [:lit z] [:- [:lit x] [:lit z]]]]]
              [[:= [:lit x] [:+ [:lit y] [:div [:ref r]]]]] [:= [:ref r] [:- [:lit x] [:lit y]]]
+             [([:= [:+ [:lit a] & r] [:lit b]] :seq)] [:= (apply vector :+ r) [:+ [:lit a] [:lit b]]]
+
+             [[:= [:+ [:div [:ref r]] [:lit x]] rhs]] [:= [:ref r] [:mult [:- rhs [:lit x]]]]
+             [[:= rhs [:+ [:div [:ref r]] [:lit x]]]] [:= [:ref r] [:mult [:- rhs [:lit x]]]]
 
              [_] form)))))
 
