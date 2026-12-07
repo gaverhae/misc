@@ -43,34 +43,38 @@
   (->> expression
        (postwalk
          (fn [form]
-           (match form
-             [:+ a [:lit [0 0]]] a
-             [:+ [:lit [0 0]] a] a
-             [:- a [:lit [0 0]]] a
-             [:- [:lit [0 0]] a] a
-             [:+ [:lit a] [:lit b]] [:lit (v + a b)]
-             [:- [:lit a] [:lit b]] [:lit (v - a b)]
-             [:+ [:+ [:ref r] [:lit a]] [:lit b]] [:+ [:ref r] [:lit (v + a b)]]
-             [:= [:+ lhs [:lit x]] [:+ rhs [:lit y]]] [:= lhs [:+ rhs [:- [:lit y] [:lit x]]]]
-             [:div [:lit [y x]]] [:lit [(/ y 2) (/ x 2)]]
-             [:= lhs [:+ [:ref r] rhs]] [:= [:ref r] [:- lhs rhs]]
-             [:= lhs [:+ rhs [:ref r]]] [:= [:ref r] [:- lhs rhs]]
-             [:= [:div a] [:div b]] [:= a b]
-             [:= [:+ [:div a] [:div b]] [:+ [:div c] [:div d]]] [:= [:+ a b] [:+ c d]]
-             [:= [:+ [:ref r] lhs] rhs] [:= [:ref r] [:- rhs lhs]]
-             [:div [:+ a b]] [:+ [:div a] [:div b]]
-             [:- [:+ [:ref r] [:lit a]] [:lit b]] [:+ [:ref r] [:lit (v - a b)]]
-             [:= [:+ [:div [:ref r1]] [:div [:ref r2]]] a] [:= [:ref r1] [:mult [:- a [:div [:ref r2]]]]]
-             [:= a [:+ [:div [:ref r1]] [:div [:ref r2]]]] [:= [:ref r1] [:mult [:- a [:div [:ref r1]]]]]
-             [:div [:mult a]] a
-             [:mult [:lit [y x]]] [:lit [(* y 2) (* x 2)]]
-             [:= [:lit a] [:+ rhs [:lit b]]] [:= rhs [:- [:lit a] [:lit b]]]
-             [:= [:- lhs [:lit x]] [:- rhs [:lit y]]] [:= lhs [:+ rhs [:- [:lit x] [:lit y]]]]
-             [:mult [:- a b]] [:- [:mult a] [:mult b]]
-             [:= [:lit x] [:- [:+ [:lit y] [:div [:ref r]]] [:lit z]]] [:= [:ref r] [:mult [:+ [:lit z] [:- [:lit x] [:lit z]]]]]
-             [:= [:lit x] [:+ [:lit y] [:div [:ref r]]]] [:= [:ref r] [:- [:lit x] [:lit y]]]
+           (match [form]
+             [[:- a b]] [:+ a [:- b]]
+             [[:+ a [:+ b c]]] [:+ a b c]
+             [[:+ [:+ a b] c]] [:+ a b c]
+             [([:+ [:lit a] [:lit b] & r] :seq)] (apply vector :+ [:lit (v + a b)] r)
+             [[:+ a [:lit [0 0]]]] a
+             [[:+ [:lit [0 0]] a]] a
+             [[:- a [:lit [0 0]]]] a
+             [[:- [:lit [0 0]] a]] a
+             [[:+ [:lit a] [:lit b]]] [:lit (v + a b)]
+             [[:- [:lit a] [:lit b]]] [:lit (v - a b)]
+             [[:+ [:+ [:ref r] [:lit a]] [:lit b]]] [:+ [:ref r] [:lit (v + a b)]]
+             [[:= [:+ lhs [:lit x]] [:+ rhs [:lit y]]]] [:= lhs [:+ rhs [:- [:lit y] [:lit x]]]]
+             [[:div [:lit [y x]]]] [:lit [(/ y 2) (/ x 2)]]
+             [[:= lhs [:+ [:ref r] rhs]]] [:= [:ref r] [:- lhs rhs]]
+             [[:= lhs [:+ rhs [:ref r]]]] [:= [:ref r] [:- lhs rhs]]
+             [[:= [:div a] [:div b]]] [:= a b]
+             [[:= [:+ [:div a] [:div b]] [:+ [:div c] [:div d]]]] [:= [:+ a b] [:+ c d]]
+             [[:= [:+ [:ref r] lhs] rhs]] [:= [:ref r] [:- rhs lhs]]
+             [[:div [:+ a b]]] [:+ [:div a] [:div b]]
+             [[:- [:+ [:ref r] [:lit a]] [:lit b]]] [:+ [:ref r] [:lit (v - a b)]]
+             [[:= [:+ [:div [:ref r1]] [:div [:ref r2]]] a]] [:= [:ref r1] [:mult [:- a [:div [:ref r2]]]]]
+             [[:= a [:+ [:div [:ref r1]] [:div [:ref r2]]]]] [:= [:ref r1] [:mult [:- a [:div [:ref r1]]]]]
+             [[:div [:mult a]]] a
+             [[:mult [:lit [y x]]]] [:lit [(* y 2) (* x 2)]]
+             [[:= [:lit a] [:+ rhs [:lit b]]]] [:= rhs [:- [:lit a] [:lit b]]]
+             [[:= [:- lhs [:lit x]] [:- rhs [:lit y]]]] [:= lhs [:+ rhs [:- [:lit x] [:lit y]]]]
+             [[:mult [:- a b]]] [:- [:mult a] [:mult b]]
+             [[:= [:lit x] [:- [:+ [:lit y] [:div [:ref r]]] [:lit z]]]] [:= [:ref r] [:mult [:+ [:lit z] [:- [:lit x] [:lit z]]]]]
+             [[:= [:lit x] [:+ [:lit y] [:div [:ref r]]]]] [:= [:ref r] [:- [:lit x] [:lit y]]]
 
-             _ form)))))
+             [_] form)))))
 
 (defn replace-expr
   [reference replacement]
@@ -103,6 +107,9 @@
                                                 :exprs (count exprs)})))
             (recur (conj exprs (simplify-expr expr))
                    last-expr))))))
+
+(match [[1 2 3]]
+  [([1 & r] :seq)] r)
 
 (defn part1
   [input]
