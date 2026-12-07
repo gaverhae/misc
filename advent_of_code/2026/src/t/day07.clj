@@ -24,25 +24,26 @@
 (defn parse
   [lines]
   (->> lines
-       (mapv (fn [line]
-               (match (second (p line))
-                 [:is-at [:name a] [:num y] [:num x]]
-                 #_=> [:is-at a [(->long y) (->long x)]]
-                 [:is-from [:name a] [:num dy] [:num dx] [:name b]]
-                 #_=> [:is-from a b [(->long dy) (->long dx)]]
-                 [:between [:name a] [:name b] [:name c]]
-                 #_=> [:between a [b c]])))))
+       (map (fn [line]
+              (match (second (p line))
+                [:is-at [:name a] [:num y] [:num x]]
+                #_=> [a [:is-at [(->long y) (->long x)]]]
+                [:is-from [:name a] [:num dy] [:num dx] [:name b]]
+                #_=> [a [:is-from b [(->long dy) (->long dx)]]]
+                [:between [:name a] [:name b] [:name c]]
+                #_=> [a [:between [b c]]])))
+       (into {})))
 
 (defn part1
-  [input]
-  input)
+  [input])
+
 
 (defn part2
   [input]
   input)
 
 (lib/check
-  [part1 sample] 0
+  [part1 sample] [10185 13797]
   #_#_[part1 puzzle] 0
   #_#_[part2 sample] 0
   #_#_[part2 puzzle] 0)
