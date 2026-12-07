@@ -52,13 +52,15 @@
              [[:+ a [:lit [0 0]]]] a
              [[:+ [:lit [0 0]] a]] a
              [[:- a [:lit [0 0]]]] a
-             [[:- [:lit [0 0]] a]] a
+             [[:- [:lit [0 0]] a]] [:- a]
 
              [[:+ [:lit a] [:lit b]]] [:lit (v + a b)]
              [[:+ a [:lit b]]] [:+ [:lit b] a]
              [[:+ [:lit a] [:+ [:lit b] c]]] [:+ [:+ [:lit a] [:lit b]] c]
              [[:+ [:+ [:lit a] b] [:lit c]]] [:+ [:+ [:lit a] [:lit c]] b]
              [[:+ [:+ [:lit a] b] [:+ [:lit c] d]]] [:+ [:+ [:lit a] [:lit c]] [:+ b d]]
+
+             [[:= [:- a] b]] [:= a [:- b]]
 
 
 
@@ -83,11 +85,7 @@
              [[:= [:div a] b]] [:= a [:mult b]]
              [[:= [:mult a] b]] [:= a [:div b]]
 
-             [[:= [:- a] b]] [:= a [:- b]]
-
-
-
-
+             [[:mult [:- a]]] [:- [:mult a]]
 
 
              [_] form)))))
@@ -102,6 +100,8 @@
                replacement
                form))))))
 
+[:= [:ref "X"] [:+ [:lit [-81 -236N]] [:+ [:+ [:+ [:+ [:+ [:+ [:lit [260 -698]] [:+ [:ref "CG"] [:ref "KR"]]] [:div [:- [:mult [:ref "HMCPDJ"]]]]] [:div [:- [:+ [:div [:ref "GRG"]] [:+ [:lit [51/2 61/2]] [:+ [:+ [:+ [:lit [238 -340]] [:+ [:ref "HJMP"] [:ref "MK"]]] [:div [:- [:+ [:ref "QWSSF"] [:+ [:lit [72 -219N]] [:+ [:div [:ref "JTHP"]] [:div [:ref "DWQCPQ"]]]]]]]] [:div [:- [:+ [:lit [-51N -61N]] [:ref "GRG"]]]]]]]]]] [:+ [:lit [-65 349/2]] [:+ [:+ [:+ [:+ [:+ [:lit [65 -349/2]] [:+ [:div [:div [:ref "CG"]]] [:div [:div [:ref "KR"]]]]] [:div [:div [:div [:- [:mult [:ref "HMCPDJ"]]]]]]] [:div [:div [:div [:- [:+ [:div [:ref "GRG"]] [:+ [:lit [51/2 61/2]] [:+ [:+ [:+ [:lit [238 -340]] [:+ [:ref "HJMP"] [:ref "MK"]]] [:div [:- [:+ [:ref "QWSSF"] [:+ [:lit [72 -219N]] [:+ [:div [:ref "JTHP"]] [:div [:ref "DWQCPQ"]]]]]]]] [:div [:- [:+ [:lit [-51N -61N]] [:ref "GRG"]]]]]]]]]]]] [:+ [:div [:div [:div [:div [:ref "GRG"]]]]] [:+ [:lit [51/16 61/16]] [:+ [:+ [:+ [:lit [119/4 -85/2]] [:+ [:div [:div [:div [:ref "HJMP"]]]] [:div [:div [:div [:ref "MK"]]]]]] [:div [:div [:div [:div [:- [:+ [:ref "QWSSF"] [:+ [:lit [72 -219N]] [:+ [:div [:ref "JTHP"]] [:div [:ref "DWQCPQ"]]]]]]]]]]] [:div [:div [:div [:div [:- [:+ [:lit [-51N -61N]] [:ref "GRG"]]]]]]]]]]] [:div [:div [:ref "HMCPDJ"]]]]]] [:div [:- [:ref "CS"]]]] [:div [:ref "CS"]]]]]]
+
 (def mt-q clojure.lang.PersistentQueue/EMPTY)
 
 (defn solve
@@ -112,7 +112,11 @@
       (match expr
         [:= [:ref label] [:lit a]] a
         [:= [:ref label] a] (if (= expr last-expr)
-                              [:error expr]
+                              (do
+                                (prn [:count (count exprs)])
+                                (prn [:exprs (seq exprs)])
+                                (prn [:expr expr])
+                                  :error)
                               (recur (conj exprs (simplify-expr expr))
                                      expr))
         [:= [:ref r] a] (recur (->> exprs (map (replace-expr r a)) (into mt-q))
