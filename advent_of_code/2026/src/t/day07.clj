@@ -27,12 +27,11 @@
        (map (fn [line]
               (match (second (p line))
                 [:is-at [:name a] [:num y] [:num x]]
-                #_=> [a [:is-at [(->long y) (->long x)]]]
+                #_=> [:= [:ref a] [:lit [(->long y) (->long x)]]]
                 [:is-from [:name a] [:num dy] [:num dx] [:name b]]
-                #_=> [a [:is-from b [(->long dy) (->long dx)]]]
+                #_=> [:= [:ref a] [:+ [:ref b] [:lit [(->long dy) (->long dx)]]]]
                 [:between [:name a] [:name b] [:name c]]
-                #_=> [a [:between b c]])))
-       (into {})))
+                #_=> [:= [:ref a] [:div [:+ [:ref b] [:ref c]]]])))))
 
 (defn part1
   [input]
