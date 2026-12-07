@@ -46,7 +46,13 @@
         [:between b c] (let [[[yb xb] resolved] (resolve-position rules b resolved)
                              [[yc xc] resolved] (resolve-position rules c resolved)]
                          [[(/ (+ yb yc) 2) (/ (+ xb xc) 2)] resolved]))
-      :error)))
+      (let [irule (->> rules
+                       (filter (fn [[l r]]
+                                 (match r
+                                   [:is-at _] false
+                                   [:is-from a _] (= a label)
+                                   [:between a b] (or (= a label) (= b label))))))]
+        (throw (ex-info "not found" {:label label, :rules irule}))))))
 
 (defn part1
   [input]
@@ -59,4 +65,4 @@
 (lib/check
   [part1 sample] [10185 13797]
   [part1 puzzle] [15794 14080]
-  #_#_[part2 puzzle] 0)
+  [part2 puzzle] 0)
