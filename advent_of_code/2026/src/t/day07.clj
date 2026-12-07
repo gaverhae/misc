@@ -34,33 +34,13 @@
                 #_=> [a [:between b c]])))
        (into {})))
 
-(defn resolve-position
-  [rules label resolved]
-  (if (contains? resolved label)
-    [(get resolved label) resolved]
-    (if-let [rule (get rules label)]
-      (match rule
-        [:is-at p] [p (assoc resolved label p)]
-        [:is-from b [dy dx]] (let [[[y x] resolved] (resolve-position rules b resolved)]
-                               [[(+ y dy) (+ x dx)] resolved])
-        [:between b c] (let [[[yb xb] resolved] (resolve-position rules b resolved)
-                             [[yc xc] resolved] (resolve-position rules c resolved)]
-                         [[(/ (+ yb yc) 2) (/ (+ xb xc) 2)] resolved]))
-      (let [irule (->> rules
-                       (filter (fn [[l r]]
-                                 (match r
-                                   [:is-at _] false
-                                   [:is-from a _] (= a label)
-                                   [:between a b] (or (= a label) (= b label))))))]
-        (throw (ex-info "not found" {:label label, :rules irule}))))))
-
 (defn part1
   [input]
-  (first (resolve-position input "SHOVEL" {})))
+  )
 
 (defn part2
   [input]
-  (first (resolve-position input "X" {})))
+  )
 
 (lib/check
   [part1 sample] [10185 13797]
