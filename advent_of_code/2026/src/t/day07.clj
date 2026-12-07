@@ -36,15 +36,21 @@
 
 (defn simplify-expr
   [expression]
-  expression)
+  (->> expression
+       (postwalk
+         (fn [form]
+           (match form
+             [:+ [:lit [y1 x1]] [:lit [y2 x2]]] [:lit [(+ y1 y2) (+ x1 x2)]]
+             [:div [:lit [y x]]] [:lit [(/ y 2) (/ x 2)]]
+             _ form)))))
 
 (defn replace-expr
-  [pattern replacement]
+  [reference replacement]
   (fn [expression]
     (->> expression
          (postwalk
            (fn [form]
-             (if (= form pattern)
+             (if (= form [:ref reference])
                replacement
                form))))))
 
@@ -56,7 +62,7 @@
          exprs (into mt-q exprs)]
     (prn [:plop (seq exprs)])
     (if (= old exprs)
-      (prn (seq exprs))
+      [:error (seq exprs)]
       (let [old exprs
             [expr exprs] ((juxt peek pop) exprs)]
         (match expr
