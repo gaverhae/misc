@@ -34,10 +34,6 @@
                 [:between [:name a] [:name b] [:name c]]
                 #_=> [:= [:ref a] [:div [:+ [:ref b] [:ref c]]]])))))
 
-(defn v
-  [op [y1 x1] [y2 x2]]
-  [(op y1 y2) (op x1 x2)])
-
 (defn simplify-expr
   [expression]
   (->> expression
@@ -48,13 +44,9 @@
              [[:- [:- a]]] a
              [[:- a b]] [:+ a [:- b]]
              [[:- [:lit [y x]]]] [:lit [(- y) (- x)]]
+             [[:+ [:lit 0 0] a]] a
+             [[:+ [:lit [y1 x1]] [:lit [y2 x2]]]] [:lit [(+ y1 y2) (+ x1 x2)]]
 
-             [[:+ a [:lit [0 0]]]] a
-             [[:+ [:lit [0 0]] a]] a
-             [[:- a [:lit [0 0]]]] a
-             [[:- [:lit [0 0]] a]] [:- a]
-
-             [[:+ [:lit a] [:lit b]]] [:lit (v + a b)]
              [[:+ a [:lit b]]] [:+ [:lit b] a]
              [[:+ [:lit a] [:+ [:lit b] c]]] [:+ [:+ [:lit a] [:lit b]] c]
              [[:+ [:+ [:lit a] b] [:lit c]]] [:+ [:+ [:lit a] [:lit c]] b]
@@ -67,7 +59,6 @@
 
              [[:= [:lit a] rhs]] [:= rhs [:lit a]]
              [[:= [:+ [:lit a] lhs] rhs]] [:= lhs [:- rhs [:lit a]]]
-
 
              [[:= lhs [:+ [:ref r] rhs]]] [:= [:ref r] [:- lhs rhs]]
              [[:= lhs [:+ rhs [:ref r]]]] [:= [:ref r] [:- lhs rhs]]
@@ -127,26 +118,6 @@
                                                 :exprs (count exprs)})))
             (recur (conj exprs (simplify-expr expr))
                    last-expr))))))
-
-[:+
- [:lit [-81 -236]]
- [:lit [260 -698]]
- [:lit [-119 170]]
- [:lit [18 -219/4]]
- [:lit [-51/2 -61/2]]
-
- [:- [:div [:ref "HJMP"]]]
- [:ref "CG"]
- [:div [:div [:ref "CG"]]]
-
- [:- [:div [:ref "MK"]]]
- [:div [:div [:ref "QWSSF"]]]
- [:div [:div [:div [:ref "JTHP"]]]]
- [:div [:div [:ref "KR"]]]
- [:ref "KR"]
- [:- [:ref "HMCPDJ"]]
- [:div [:div [:div [:ref "DWQCPQ"]]]]
- ]
 
 (match [[1 2 3]]
   [([1 & r] :seq)] r)
