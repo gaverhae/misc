@@ -45,6 +45,7 @@
          (fn [form]
            (match [form]
              [[:+ a]] a
+             [[:- [:- a]]] a
              [[:- a b]] [:+ a [:- b]]
              [[:- [:lit [y x]]]] [:lit [(- y) (- x)]]
 
@@ -53,42 +54,41 @@
              [[:- a [:lit [0 0]]]] a
              [[:- [:lit [0 0]] a]] a
 
-             [[:+ a [:+ b c]]] [:+ a b c]
-             [[:+ [:+ a b] c]] [:+ a b c]
-
-             [([:+ [:lit a] [:lit b] & r] :seq)] (apply vector :+ [:lit (v + a b)] r)
-             [([:+ a b c & r] :seq)] (let [terms (cons a (cons b (cons c r)))
-                                           lit? (fn [t] (= :lit (first t)))
-                                           lits (->> terms (filter lit?))
-                                           others (->> terms (remove lit?))]
-                                       (apply vector :+ (concat lits others)))
              [[:+ [:lit a] [:lit b]]] [:lit (v + a b)]
-             [[:- [:lit a] [:lit b]]] [:lit (v - a b)]
-             [[:+ [:+ [:ref r] [:lit a]] [:lit b]]] [:+ [:ref r] [:lit (v + a b)]]
-             [[:= [:+ lhs [:lit x]] [:+ rhs [:lit y]]]] [:= lhs [:+ rhs [:- [:lit y] [:lit x]]]]
-             [[:div [:lit [y x]]]] [:lit [(/ y 2) (/ x 2)]]
+             [[:+ a [:lit b]]] [:+ [:lit b] a]
+             [[:+ [:lit a] [:+ [:lit b] c]]] [:+ [:+ [:lit a] [:lit b]] c]
+             [[:+ [:+ [:lit a] b] [:lit c]]] [:+ [:+ [:lit a] [:lit c]] b]
+             [[:+ [:+ [:lit a] b] [:+ [:lit c] d]]] [:+ [:+ [:lit a] [:lit c]] [:+ b d]]
+
+
+
+             [[:= [:lit a] rhs]] [:= rhs [:lit a]]
+             [[:= [:+ [:lit a] lhs] rhs]] [:= lhs [:- rhs [:lit a]]]
+
+
              [[:= lhs [:+ [:ref r] rhs]]] [:= [:ref r] [:- lhs rhs]]
              [[:= lhs [:+ rhs [:ref r]]]] [:= [:ref r] [:- lhs rhs]]
-             [[:= [:div a] [:div b]]] [:= a b]
-             [[:= [:+ [:div a] [:div b]] [:+ [:div c] [:div d]]]] [:= [:+ a b] [:+ c d]]
              [[:= [:+ [:ref r] lhs] rhs]] [:= [:ref r] [:- rhs lhs]]
-             [([:div [:+ & r]] :seq)] (apply vector :+ (->> r (map (fn [t] [:div t]))))
-             [([:mult [:+ & r]] :seq)] (apply vector :+ (->> r (map (fn [t] [:mult t]))))
-             [[:- [:+ [:ref r] [:lit a]] [:lit b]]] [:+ [:ref r] [:lit (v - a b)]]
-             [[:= [:+ [:div [:ref r1]] [:div [:ref r2]]] a]] [:= [:ref r1] [:mult [:- a [:div [:ref r2]]]]]
-             [[:= a [:+ [:div [:ref r1]] [:div [:ref r2]]]]] [:= [:ref r1] [:mult [:- a [:div [:ref r1]]]]]
+             [[:= [:+ lhs [:ref r]] rhs]] [:= [:ref r] [:- rhs lhs]]
+
+             [[:div [:+ a b]]] [:+ [:div a] [:div b]]
+             [[:mult [:+ a b]]] [:+ [:mult a] [:mult b]]
              [[:div [:mult a]]] a
              [[:mult [:div a]]] a
+             [[:div [:lit [y x]]]] [:lit [(/ y 2) (/ x 2)]]
              [[:mult [:lit [y x]]]] [:lit [(* y 2) (* x 2)]]
-             [[:= [:lit a] [:+ rhs [:lit b]]]] [:= rhs [:- [:lit a] [:lit b]]]
-             [[:= [:- lhs [:lit x]] [:- rhs [:lit y]]]] [:= lhs [:+ rhs [:- [:lit x] [:lit y]]]]
-             [[:mult [:- a b]]] [:- [:mult a] [:mult b]]
-             [[:= [:lit x] [:- [:+ [:lit y] [:div [:ref r]]] [:lit z]]]] [:= [:ref r] [:mult [:+ [:lit z] [:- [:lit x] [:lit z]]]]]
-             [[:= [:lit x] [:+ [:lit y] [:div [:ref r]]]]] [:= [:ref r] [:- [:lit x] [:lit y]]]
-             [([:= [:+ [:lit a] & r] [:lit b]] :seq)] [:= (apply vector :+ r) [:+ [:lit a] [:lit b]]]
+             [[:= [:+ [:div a] lhs] rhs]] [:= a [:mult [:- rhs lhs]]]
+             [[:= [:+ a b] c]] [:= a [:- c b]]
 
-             [[:= [:+ [:div [:ref r]] [:lit x]] rhs]] [:= [:ref r] [:mult [:- rhs [:lit x]]]]
-             [[:= rhs [:+ [:div [:ref r]] [:lit x]]]] [:= [:ref r] [:mult [:- rhs [:lit x]]]]
+             [[:= [:div a] b]] [:= a [:mult b]]
+             [[:= [:mult a] b]] [:= a [:div b]]
+
+             [[:= [:- a] b]] [:= a [:- b]]
+
+
+
+
+
 
              [_] form)))))
 
@@ -112,7 +112,7 @@
       (match expr
         [:= [:ref label] [:lit a]] a
         [:= [:ref label] a] (if (= expr last-expr)
-                              :error
+                              [:error expr]
                               (recur (conj exprs (simplify-expr expr))
                                      expr))
         [:= [:ref r] a] (recur (->> exprs (map (replace-expr r a)) (into mt-q))
