@@ -59,6 +59,7 @@
              [[:+ [:lit a] [:+ [:lit b] c]]] [:+ [:+ [:lit a] [:lit b]] c]
              [[:+ [:+ [:lit a] b] [:lit c]]] [:+ [:+ [:lit a] [:lit c]] b]
              [[:+ [:+ [:lit a] b] [:+ [:lit c] d]]] [:+ [:+ [:lit a] [:lit c]] [:+ b d]]
+             [[:- [:+ a b]]] [:+ [:- a] [:- b]]
 
              [[:= [:- a] b]] [:= a [:- b]]
 
@@ -86,6 +87,7 @@
              [[:= [:mult a] b]] [:= a [:div b]]
 
              [[:mult [:- a]]] [:- [:mult a]]
+             [[:div [:- a]]] [:- [:div a]]
 
 
              [_] form)))))
@@ -99,8 +101,6 @@
              (if (= form [:ref reference])
                replacement
                form))))))
-
-[:= [:ref "X"] [:+ [:lit [-81 -236N]] [:+ [:+ [:+ [:+ [:+ [:+ [:lit [260 -698]] [:+ [:ref "CG"] [:ref "KR"]]] [:div [:- [:mult [:ref "HMCPDJ"]]]]] [:div [:- [:+ [:div [:ref "GRG"]] [:+ [:lit [51/2 61/2]] [:+ [:+ [:+ [:lit [238 -340]] [:+ [:ref "HJMP"] [:ref "MK"]]] [:div [:- [:+ [:ref "QWSSF"] [:+ [:lit [72 -219N]] [:+ [:div [:ref "JTHP"]] [:div [:ref "DWQCPQ"]]]]]]]] [:div [:- [:+ [:lit [-51N -61N]] [:ref "GRG"]]]]]]]]]] [:+ [:lit [-65 349/2]] [:+ [:+ [:+ [:+ [:+ [:lit [65 -349/2]] [:+ [:div [:div [:ref "CG"]]] [:div [:div [:ref "KR"]]]]] [:div [:div [:div [:- [:mult [:ref "HMCPDJ"]]]]]]] [:div [:div [:div [:- [:+ [:div [:ref "GRG"]] [:+ [:lit [51/2 61/2]] [:+ [:+ [:+ [:lit [238 -340]] [:+ [:ref "HJMP"] [:ref "MK"]]] [:div [:- [:+ [:ref "QWSSF"] [:+ [:lit [72 -219N]] [:+ [:div [:ref "JTHP"]] [:div [:ref "DWQCPQ"]]]]]]]] [:div [:- [:+ [:lit [-51N -61N]] [:ref "GRG"]]]]]]]]]]]] [:+ [:div [:div [:div [:div [:ref "GRG"]]]]] [:+ [:lit [51/16 61/16]] [:+ [:+ [:+ [:lit [119/4 -85/2]] [:+ [:div [:div [:div [:ref "HJMP"]]]] [:div [:div [:div [:ref "MK"]]]]]] [:div [:div [:div [:div [:- [:+ [:ref "QWSSF"] [:+ [:lit [72 -219N]] [:+ [:div [:ref "JTHP"]] [:div [:ref "DWQCPQ"]]]]]]]]]]] [:div [:div [:div [:div [:- [:+ [:lit [-51N -61N]] [:ref "GRG"]]]]]]]]]]] [:div [:div [:ref "HMCPDJ"]]]]]] [:div [:- [:ref "CS"]]]] [:div [:ref "CS"]]]]]]
 
 (def mt-q clojure.lang.PersistentQueue/EMPTY)
 
@@ -127,6 +127,56 @@
                                                 :exprs (count exprs)})))
             (recur (conj exprs (simplify-expr expr))
                    last-expr))))))
+
+[:expr [:= [:ref "X"] [:+ [:lit [-81 -236N]] [:+ [:+ [:+ [:+ [:+ [:+ [:lit [260 -698]] [:+ [:ref "CG"] [:ref "KR"]]] [:- [:ref "HMCPDJ"]]] [:+ [:- [:div [:div [:ref "GRG"]]]] [:+ [:lit [-51/4 -61/4]] [:+ [:+ [:+ [:lit [-119 170]] [:+ [:- [:div [:ref "HJMP"]]] [:- [:div [:ref "MK"]]]]] [:+ [:div [:div [:ref "QWSSF"]]] [:+ [:lit [18 -219/4]] [:+ [:div [:div [:div [:ref "JTHP"]]]] [:div [:div [:div [:ref "DWQCPQ"]]]]]]]] [:+ [:lit [-51/4 -61/4]] [:div [:div [:ref "GRG"]]]]]]]] [:+ [:lit [-65 349/2]] [:+ [:+ [:+ [:+ [:+ [:lit [65 -349/2]] [:+ [:div [:div [:ref "CG"]]] [:div [:div [:ref "KR"]]]]] [:- [:div [:div [:ref "HMCPDJ"]]]]] [:+ [:- [:div [:div [:div [:div [:ref "GRG"]]]]]] [:+ [:lit [-51/16 -61/16]] [:+ [:+ [:+ [:lit [-119/4 85/2]] [:+ [:- [:div [:div [:div [:ref "HJMP"]]]]] [:- [:div [:div [:div [:ref "MK"]]]]]]] [:+ [:div [:div [:div [:div [:ref "QWSSF"]]]]] [:+ [:lit [9/2 -219/16]] [:+ [:div [:div [:div [:div [:div [:ref "JTHP"]]]]]] [:div [:div [:div [:div [:div [:ref "DWQCPQ"]]]]]]]]]] [:+ [:lit [-51/16 -61/16]] [:div [:div [:div [:div [:ref "GRG"]]]]]]]]]] [:+ [:div [:div [:div [:div [:ref "GRG"]]]]] [:+ [:lit [51/16 61/16]] [:+ [:+ [:+ [:lit [119/4 -85/2]] [:+ [:div [:div [:div [:ref "HJMP"]]]] [:div [:div [:div [:ref "MK"]]]]]] [:+ [:- [:div [:div [:div [:div [:ref "QWSSF"]]]]]] [:+ [:lit [-9/2 219/16]] [:+ [:- [:div [:div [:div [:div [:div [:ref "JTHP"]]]]]]] [:- [:div [:div [:div [:div [:div [:ref "DWQCPQ"]]]]]]]]]]] [:+ [:lit [51/16 61/16]] [:- [:div [:div [:div [:div [:ref "GRG"]]]]]]]]]]] [:div [:div [:ref "HMCPDJ"]]]]]] [:- [:div [:ref "CS"]]]] [:div [:ref "CS"]]]]]]
+
+[:+
+ [:lit [-81 -236N]]
+ [:lit [260 -698]]
+ [:ref "CG"]
+ [:ref "KR"]
+ [:- [:ref "HMCPDJ"]]
+ [:- [:div [:div [:ref "GRG"]]]]
+ [:lit [-51/4 -61/4]]
+ [:lit [-119 170]]
+ [:- [:div [:ref "HJMP"]]]
+ [:- [:div [:ref "MK"]]]
+ [:div [:div [:ref "QWSSF"]]]
+ [:lit [18 -219/4]]
+ [:div [:div [:div [:ref "JTHP"]]]]
+ [:div [:div [:div [:ref "DWQCPQ"]]]]
+ [:lit [-51/4 -61/4]]
+ [:div [:div [:ref "GRG"]]]
+ [:lit [-65 349/2]]
+ [:lit [65 -349/2]]
+ [:div [:div [:ref "CG"]]]
+ [:div [:div [:ref "KR"]]]
+ [:- [:div [:div [:ref "HMCPDJ"]]]]
+ [:- [:div [:div [:div [:div [:ref "GRG"]]]]]]
+ [:lit [-51/16 -61/16]]
+ [:lit [-119/4 85/2]]
+ [:- [:div [:div [:div [:ref "HJMP"]]]]]
+ [:- [:div [:div [:div [:ref "MK"]]]]]
+ [:div [:div [:div [:div [:ref "QWSSF"]]]]]
+ [:lit [9/2 -219/16]]
+ [:div [:div [:div [:div [:div [:ref "JTHP"]]]]]]
+ [:div [:div [:div [:div [:div [:ref "DWQCPQ"]]]]]]
+ [:lit [-51/16 -61/16]]
+ [:div [:div [:div [:div [:ref "GRG"]]]]]
+ [:div [:div [:div [:div [:ref "GRG"]]]]]
+ [:lit [51/16 61/16]]
+ [:lit [119/4 -85/2]]
+ [:div [:div [:div [:ref "HJMP"]]]]
+ [:div [:div [:div [:ref "MK"]]]]
+ [:- [:div [:div [:div [:div [:ref "QWSSF"]]]]]]
+ [:lit [-9/2 219/16]]
+ [:- [:div [:div [:div [:div [:div [:ref "JTHP"]]]]]]]
+ [:- [:div [:div [:div [:div [:div [:ref "DWQCPQ"]]]]]]]
+ [:lit [51/16 61/16]]
+ [:- [:div [:div [:div [:div [:ref "GRG"]]]]]]
+ [:div [:div [:ref "HMCPDJ"]]]
+ [:- [:div [:ref "CS"]]]
+ [:div [:ref "CS"]]]
 
 (match [[1 2 3]]
   [([1 & r] :seq)] r)
