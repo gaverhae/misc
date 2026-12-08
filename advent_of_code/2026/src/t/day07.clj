@@ -147,13 +147,51 @@
                       (reduce (fn [acc l] (cons l acc)) to-expand)))
           expr)))))
 
+(defn find-ruleset
+  [label->rules top-label]
+  (let [rule->labels (fn [rule]
+                       (match rule
+                         [:lit _] #{}
+                         [:+ [:lit _] [:ref b]] #{b}
+                         [:+ [:lit _] [:ref a]] #{a}
+                         [:+ [:div [:ref b]] [:div [:ref c]]] #{c b}
+                         [:- [:mult [:ref a]] [:ref c]] #{a c}
+                         [:- [:mult [:ref a]] [:ref b]] #{a b}))
+        rules (->> label->rules
+                   (map (fn [[l rs]] [l (->> rs (map rule->labels) (into #{}))]))
+                   (into {}))]
+  (loop [to-expand (->> (get rules top-label)
+                        (map (fn [expr] [expr (dissoc rules top-label)])))]
+    (prn [:ex (count to-expand) (->> to-expand
+                                     (map (fn [[_ rules]] (count rules)))
+                                     frequencies
+                                     sort)])
+    (if (empty? to-expand)
+      :error
+      (let [[[expr rules] & to-expand] to-expand]
+        (if-let [l (first expr)]
+          (recur (reduce (fn [acc l] (cons l acc))
+                         to-expand
+                         (->> (get rules l)
+                              (map (fn [rule]
+                                     [(-> expr
+                                          (disj l)
+                                          (set/union rule))
+                                      (->> (dissoc rules l)
+                                           (map (fn [[lab rs]]
+                                                  [lab (->> rs
+                                                            (map (fn [e] (disj e l)))
+                                                            set)]))
+                                           (into {}))])))))
+          expr))))))
+
 (defn part1
   [input]
   (reduce-rule input "SHOVEL"))
 
 (defn part2
   [input]
-  (reduce-rule input "X"))
+  (find-ruleset input "X"))
 
 (lib/check
   #_#_[part1 sample] [10185 13797]
