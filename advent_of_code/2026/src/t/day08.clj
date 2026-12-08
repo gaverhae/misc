@@ -6,8 +6,13 @@
             [t.lib :as lib :refer [->long]]))
 
 (defn parse
-  [lines]
-  lines)
+  [[seed start length]]
+  (let [[_ seed] (re-matches #"Seed: (.*)" seed)
+        [_ start] (re-matches #"Password start: (.*)" start)
+        start (->long start)
+        [_ length] (re-matches #"Password length: (.$)" length)
+        length (->long length)]
+    {:seed seed, :start start, :length length}))
 
 (defn part1
   [input]
