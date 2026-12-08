@@ -20,12 +20,13 @@
   (->> lines
        (map (fn [line]
               (match (second (p line))
-                [:is-at [:name a] [:num y] [:num x]] {a [:= [:ref a] [:lit [(->long y) (->long x)]]]}
+                [:is-at [:name a] [:num y] [:num x]] {a [:lit [(->long y) (->long x)]]}
                 [:is-from [:name a] [:num dy] [:num dx] [:name b]] {a [:+ [:lit [(->long dy) (->long dx)]] [:ref b]]
                                                                     b [:+ [:lit [(- (->long dy)) (- (->long dx))]] [:ref a]]}
                 [:between [:name a] [:name b] [:name c]] {a [:+ [:div [:ref b]] [:div [:ref c]]]
                                                           b [:- [:mult [:ref a]] [:ref c]]
-                                                          c [:- [:mult [:ref a]] [:ref b]]})))))
+                                                          c [:- [:mult [:ref a]] [:ref b]]})))
+       set))
 
 (defn select-relevant-rules
   [rules label]
@@ -45,7 +46,7 @@
                                     (update acc r (fnil conj #{}) l))))
         h (fn ! [labels rules])]))
 
-(defn simplify-expr
+(defn simplify-step
   [expression]
   (->> expression
        (postwalk
@@ -74,6 +75,14 @@
              [[:div [:- a]]] [:- [:div a]]
 
              [_] form)))))
+
+(defn simplify-expr
+  [expr]
+  (loop [expr expr]
+    (let [new-expr (simplify-step expr)]
+      (if (= new-expr expr)
+        expr
+        (recur new-expr)))))
 
 (defn replace-in
   [expression reference replacement]
@@ -192,16 +201,44 @@
                                            (into {}))])))))
           expr))))))
 
+(defn reduce-rule
+  [rules label]
+  (loop [to-expand [[[:ref label] rules]]]
+    (prn [:ex (count to-expand) (->> to-expand
+                                     (map (fn [[_ rules]] (count rules)))
+                                     frequencies
+                                     sort)])
+    (if (empty? to-expand)
+      :error
+      (let [[[expr rules] & to-expand] to-expand]
+        (prn expr)
+        (if-let [l (find-label expr)]
+          (recur (->> rules
+                      (filter (fn [rule]
+                                (contains? rule l)))
+                      (map (fn [rule]
+                             (let [applicable-rule (get rule l)]
+                               [(simplify-expr (replace-in expr l applicable-rule))
+                                (->> (disj rules rule)
+                                     (map (fn [rule]
+                                            (->> rule
+                                                 (map (fn [[v r]]
+                                                        [v (simplify-expr
+                                                             (replace-in r l applicable-rule))]))
+                                                 (into {}))))
+                                     set)])))
+                      (reduce (fn [acc l] (cons l acc)) to-expand)))
+          expr)))))
+
 (defn part1
   [input]
-  input
-  #_(reduce-rule input "SHOVEL"))
+  (reduce-rule input "SHOVEL"))
 
 (defn part2
   [input]
-  (find-ruleset input "X"))
+  (reduce-rule input "X"))
 
 (lib/check
-  [part1 sample] [10185 13797]
-  #_#_[part1 puzzle] [15794 14080]
-  #_#_[part2 puzzle] 0)
+  #_#_[part1 sample] [:lit [10185 13797]]
+  #_#_[part1 puzzle] [:lit [15794 14080]]
+  [part2 puzzle] 0)
