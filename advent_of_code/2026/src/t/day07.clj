@@ -155,9 +155,9 @@
 
 (defn part2
   [input]
-  #_(solve input "X"))
+  (reduce-rule input "X"))
 
 (lib/check
   [part1 sample] [10185 13797]
-  #_#_[part1 puzzle] [15794 14080]
-  #_#_[part2 puzzle] 0)
+  [part1 puzzle] [15794 14080]
+  [part2 puzzle] 0)
