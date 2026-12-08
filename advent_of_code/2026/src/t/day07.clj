@@ -204,30 +204,39 @@
 (defn reduce-rule
   [rules label]
   (loop [to-expand [[[:ref label] rules]]]
-    (prn [:ex (count to-expand) (->> to-expand
+    #_(prn [:ex (count to-expand) (->> to-expand
                                      (map (fn [[_ rules]] (count rules)))
                                      frequencies
                                      sort)])
     (if (empty? to-expand)
       :error
       (let [[[expr rules] & to-expand] to-expand]
-        (prn expr)
+        #_(prn expr)
+        (when-let [l (find-label expr)]
+          (when (empty? (->> rules (filter (fn [rule] (contains? rule l)))))
+            (println)
+            (println)
+            (prn expr)
+            (println)
+            (println)))
         (if-let [l (find-label expr)]
           (recur (->> rules
                       (filter (fn [rule]
                                 (contains? rule l)))
                       (map (fn [rule]
+                             #_(prn [:rule expr l :=> (rule l)])
                              (let [applicable-rule (get rule l)]
                                [(simplify-expr (replace-in expr l applicable-rule))
                                 (->> (disj rules rule)
                                      (map (fn [rule]
-                                            (->> rule
+                                            (->> (dissoc rule l)
                                                  (map (fn [[v r]]
                                                         [v (simplify-expr
                                                              (replace-in r l applicable-rule))]))
                                                  (into {}))))
                                      set)])))
-                      (reduce (fn [acc l] (cons l acc)) to-expand)))
+                      (concat to-expand)
+                      doall))
           expr)))))
 
 (defn part1
@@ -236,7 +245,7 @@
 
 (defn part2
   [input]
-  (reduce-rule input "NDTTP"))
+  (reduce-rule input "X"))
 
 (lib/check
   #_#_[part1 sample] [:lit [10185 13797]]
