@@ -119,14 +119,14 @@
             (recur (conj exprs se)
                    last-expr))))))
 
-(defn find-label
+(defn find-labels
   [expr]
   (match expr
-    [:ref a] a
-    [& _] (some find-label expr)
+    [:ref a] [a]
+    [& _] (mapcat find-labels expr)
     _ nil))
 
-(defn reduce-rule
+#_(defn reduce-rule
   [rules label]
   (loop [to-expand (->> (get rules label)
                         (map (fn [expr] [expr (dissoc rules label)])))]
@@ -204,40 +204,44 @@
 (defn reduce-rule
   [rules label]
   (loop [to-expand [[[:ref label] rules]]]
-    #_(prn [:ex (count to-expand) (->> to-expand
+    (prn [:ex (count to-expand) (->> to-expand
                                      (map (fn [[_ rules]] (count rules)))
                                      frequencies
                                      sort)])
     (if (empty? to-expand)
       :error
-      (let [[[expr rules] & to-expand] to-expand]
+      (let [[[expr rules] & to-expand] to-expand
+            labels (find-labels expr)]
         #_(prn expr)
-        (when-let [l (find-label expr)]
-          (when (empty? (->> rules (filter (fn [rule] (contains? rule l)))))
-            (println)
-            (println)
-            (prn expr)
-            (println)
-            (println)))
-        (if-let [l (find-label expr)]
-          (recur (->> rules
-                      (filter (fn [rule]
-                                (contains? rule l)))
-                      (map (fn [rule]
-                             #_(prn [:rule expr l :=> (rule l)])
-                             (let [applicable-rule (get rule l)]
-                               [(simplify-expr (replace-in expr l applicable-rule))
-                                (->> (disj rules rule)
-                                     (map (fn [rule]
-                                            (->> (dissoc rule l)
-                                                 (map (fn [[v r]]
-                                                        [v (simplify-expr
-                                                             (replace-in r l applicable-rule))]))
-                                                 (into {}))))
-                                     set)])))
-                      (concat to-expand)
-                      doall))
-          expr)))))
+        #_(when-let [l (find-label expr)]
+            (when (empty? (->> rules (filter (fn [rule] (contains? rule l)))))
+              (println)
+              (println)
+              (prn expr)
+              (println)
+              (println)))
+        (if (empty? labels)
+          expr
+          (recur
+            (concat (->> labels
+                         (mapcat
+                           (fn [l]
+                             (->> rules
+                                  (filter (fn [rule]
+                                            (contains? rule l)))
+                                  (map (fn [rule]
+                                         #_(prn [:rule expr l :=> (rule l)])
+                                         (let [applicable-rule (get rule l)]
+                                           [(simplify-expr (replace-in expr l applicable-rule))
+                                            (->> (disj rules rule)
+                                                 (map (fn [rule]
+                                                        (->> (dissoc rule l)
+                                                             (map (fn [[v r]]
+                                                                    [v (simplify-expr
+                                                                         (replace-in r l applicable-rule))]))
+                                                             (into {}))))
+                                                 set)])))))))
+                    to-expand)))))))
 
 (defn part1
   [input]
