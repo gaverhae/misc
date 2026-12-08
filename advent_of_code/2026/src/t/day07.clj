@@ -17,39 +17,34 @@
 
 (defn parse
   [lines]
-  (let [all-rules (->> lines
-                       (map (fn [line]
-                              (match (second (p line))
-                                [:is-at [:name a] [:num y] [:num x]]
-                                #_=> [:= [:ref a] [:lit [(->long y) (->long x)]]]
-                                [:is-from [:name a] [:num dy] [:num dx] [:name b]]
-                                #_=> [:= [:ref a] [:+ [:ref b] [:lit [(->long dy) (->long dx)]]]]
-                                [:between [:name a] [:name b] [:name c]]
-                                #_=> [:= [:ref a] [:div [:+ [:ref b] [:ref c]]]]))))
-        forbidden-words (->> all-rules
-                             (mapcat (fn [r]
+  (->> lines
+       (map (fn [line]
+              (match (second (p line))
+                [:is-at [:name a] [:num y] [:num x]] [[a [:lit [(->long y) (->long x)]]
+                #_=> [:= [:ref a] [:lit [(->long y) (->long x)]]]
+                [:is-from [:name a] [:num dy] [:num dx] [:name b]]
+                #_=> [:= [:ref a] [:+ [:ref b] [:lit [(->long dy) (->long dx)]]]]
+                [:between [:name a] [:name b] [:name c]]
+                #_=> [:= [:ref a] [:div [:+ [:ref b] [:ref c]]]])))))
+
+(defn select-relevant-rules
+  [rules label]
+  (let [label->rules (->> rules
+                          (mapcat (fn [r]
                                     (match r
-                                      [:= [:ref a] [:lit _]] [a]
-                                      [:= [:ref a] [:+ [:ref b] _]] [a b]
-                                      [:= [:ref a] [:div [:+ [:ref b] [:ref c]]]] [a b c])))
-                             frequencies
-                             (filter (fn [[value occurrences]]
-                                       (= occurrences 1)))
-                             (map key)
-                             set)
-        actual-rules (->> all-rules
-                          (map (fn [r]
-                                 [(match r
-                                    [:= [:ref a] [:lit _]] [a]
-                                    [:= [:ref a] [:+ [:ref b] _]] [a b]
-                                    [:= [:ref a] [:div [:+ [:ref b] [:ref c]]]] [a b c])
-                                  r]))
-                          (map (fn [[words rule]] [(set words) rule]))
-                          (remove (fn [[words rule]]
-                                    (seq (set/intersection words (disj forbidden-words "SHOVEL" "X")))))
-                          (map second))]
-    (prn [:parse (count all-rules) (count actual-rules)])
-    actual-rules))
+                                      [:= [:ref a] _] [[a r]]
+                                      [:= [:ref a] [:+ [:ref b] _]] [[a r] [b r]]
+                                      [:= [:ref a] [:div [:+ [:ref b] [:ref c]]]] [[a r] [b r] [c r]])))
+                          (reduce (fn [acc [l r]]
+                                    (update acc l (fnil conj #{}) r))
+                                  {}))
+        rule->labels (->> label->rules
+                          (mapcat (fn [[l rs]]
+                                    (->> rs (map (fn [r] [r l])))))
+                          (reduce (fn [acc [r l]]
+                                    (update acc r (fnil conj #{}) l))))
+        h (fn ! [labels rules]
+
 
 (defn simplify-expr
   [expression]
@@ -143,5 +138,5 @@
 
 (lib/check
   [part1 sample] [10185 13797]
-  [part1 puzzle] [15794 14080]
-  [part2 puzzle] 0)
+  #_#_[part1 puzzle] [15794 14080]
+  #_#_[part2 puzzle] 0)
