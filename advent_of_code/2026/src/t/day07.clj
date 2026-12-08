@@ -236,7 +236,7 @@
 
 (defn part2
   [input]
-  (reduce-rule input "X"))
+  (reduce-rule input "NDTTP"))
 
 (lib/check
   #_#_[part1 sample] [:lit [10185 13797]]
