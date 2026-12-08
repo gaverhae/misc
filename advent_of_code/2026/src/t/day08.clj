@@ -45,6 +45,6 @@
 
 (lib/check
   [part1 sample] "dceacbed"
-  #_#_[part1 puzzle] "sjgdckfjgdpsdcsj"
-  #_#_[part2 sample] "edebcaac"
+  [part1 puzzle] "sjgdckfjgdpsdcsj"
+  [part2 sample] "edebcaac"
   #_#_[part2 puzzle] "fjjscdpskfdgjscp")
