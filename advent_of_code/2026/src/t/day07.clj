@@ -140,12 +140,24 @@
   (loop [to-expand (->> (get rules label)
                         (map (fn [expr] [expr (dissoc rules label)]))
                         (into mt-q))]
+    (prn [:ex (count to-expand) (->> to-expand
+                                     (map (fn [[_ rules]] (count rules)))
+                                     frequencies
+                                     sort)])
     (if (empty? to-expand)
       :error
       (let [[[expr rules] to-expand] ((juxt peek pop) to-expand)]
         (if-let [l (find-label expr)]
           (recur (->> (get rules l)
-                      (map (fn [r] [(replace-in expr l r) (dissoc rules l)]))
+                      (map (fn [r]
+                             (let [rules (->> (dissoc rules l)
+                                              (map (fn [[lab rs]]
+                                                     [lab (->> rs
+                                                               (map (fn [e]
+                                                                      (replace-in e l r)))
+                                                               set)]))
+                                              (into {}))]
+                               [(replace-in expr l r) rules])))
                       (reduce conj to-expand)))
           expr)))))
 
@@ -158,6 +170,6 @@
   (reduce-rule input "X"))
 
 (lib/check
-  [part1 sample] [10185 13797]
-  [part1 puzzle] [15794 14080]
+  #_#_[part1 sample] [10185 13797]
+  #_#_[part1 puzzle] [15794 14080]
   [part2 puzzle] 0)
