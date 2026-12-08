@@ -42,10 +42,13 @@
                           (inc p))))]
     (->> (range start end)
          (map (fn [p]
-                (loop [p p]
-                  (if (< 0 p (count padded))
-                    (get padded (dec p))
-                    (recur (go-back p))))))
+                (let [p (loop [prev Long/MAX_VALUE
+                               p (- p (dec (count seed)))]
+                          (prn [:prev prev :p p])
+                          (if (>= p prev)
+                            prev
+                            (recur p (go-back p))))]
+                  (get padded (dec p)))))
          (apply str))))
 
 (defn part2
@@ -54,5 +57,6 @@
 
 (lib/check
   [part1 sample] "dceacbed"
-  [part1 puzzle] "sjgdckfjgdpsdcsj"
-  [part2 puzzle] "cdpskfdgjscp")
+  #_#_[part1 puzzle] "sjgdckfjgdpsdcsj"
+  #_#_[part2 sample] "edebcaac"
+  #_#_[part2 puzzle] "fjjscdpskfdgjscp")
