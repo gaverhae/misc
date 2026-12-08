@@ -47,4 +47,4 @@
   [part1 sample] "dceacbed"
   [part1 puzzle] "sjgdckfjgdpsdcsj"
   [part2 sample] "edebcaac"
-  #_#_[part2 puzzle] "fjjscdpskfdgjscp")
+  [part2 puzzle] "psgcdpskfjjscdps")
