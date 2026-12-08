@@ -1,4 +1,4 @@
-(ns ^:test-refresh/focus t.day06
+(ns t.day06
   (:require [clojure.core.match :refer [match]]
             [clojure.set :as set]
             [clojure.string :as string]
