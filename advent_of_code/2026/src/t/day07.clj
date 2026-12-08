@@ -93,19 +93,18 @@
 
              [_] form)))))
 
-(defn replace-expr
-  [reference replacement]
-  (fn [expression]
-    (->> expression
-         (postwalk
-           (fn [form]
-             (if (= form [:ref reference])
-               replacement
-               form))))))
+(defn replace-in
+  [expression reference replacement]
+  (->> expression
+       (postwalk
+         (fn [form]
+           (if (= form [:ref reference])
+             replacement
+             form)))))
 
 (def mt-q clojure.lang.PersistentQueue/EMPTY)
 
-(defn solve
+#_(defn solve
   [exprs label]
   (loop [exprs (into mt-q exprs)
          last-expr nil]
@@ -136,12 +135,6 @@
     [& _] (some find-label expr)
     _ nil))
 
-(find-label [:+ [:lit [1 2]] [:lit [3 4]]])
-nil
-(find-label [:+ [:ref "a"] [:lit [3 4]]])
-"a"
-
-
 (defn reduce-rule
   [rules label]
   (loop [to-expand (->> (get rules label)
@@ -150,9 +143,11 @@ nil
     (if (empty? to-expand)
       :error
       (let [[[expr rules] to-expand] ((juxt peek pop) to-expand)]
-        (if (no-label-left? expr)
-          expr
-          nil)))))
+        (if-let [l (find-label expr)]
+          (recur (->> (get rules l)
+                      (map (fn [r] [(replace-in expr l r) (dissoc rules l)]))
+                      (reduce conj to-expand)))
+          expr)))))
 
 (defn part1
   [input]
@@ -160,7 +155,7 @@ nil
 
 (defn part2
   [input]
-  (solve input "X"))
+  #_(solve input "X"))
 
 (lib/check
   [part1 sample] [10185 13797]
