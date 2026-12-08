@@ -15,13 +15,6 @@
      name := #'[^ ]+'
      num := #'[-+]?\\d+'"))
 
-(p "A is at 10606,13707")
-[:S [:is-at [:name "A"] [:num "10606"] [:num "13707"]]]
-(p "B is +17,-161 from A")
-[:S [:is-from [:name "B"] [:num "+17"] [:num "-161"] [:name "A"]]]
-(p "SHOVEL is between F and C")
-[:S [:between [:name "SHOVEL"] [:name "F"] [:name "C"]]]
-
 (defn parse
   [lines]
   (->> lines
@@ -40,11 +33,10 @@
        (postwalk
          (fn [form]
            (match [form]
-             [[:+ a]] a
              [[:- [:- a]]] a
              [[:- a b]] [:+ a [:- b]]
              [[:- [:lit [y x]]]] [:lit [(- y) (- x)]]
-             [[:+ [:lit 0 0] a]] a
+             [[:+ [:lit [0 0]] a]] a
              [[:+ [:lit [y1 x1]] [:lit [y2 x2]]]] [:lit [(+ y1 y2) (+ x1 x2)]]
 
              [[:+ a [:lit b]]] [:+ [:lit b] a]
@@ -54,8 +46,6 @@
              [[:- [:+ a b]]] [:+ [:- a] [:- b]]
 
              [[:= [:- a] b]] [:= a [:- b]]
-
-
 
              [[:= [:lit a] rhs]] [:= rhs [:lit a]]
              [[:= [:+ [:lit a] lhs] rhs]] [:= lhs [:- rhs [:lit a]]]
@@ -79,7 +69,6 @@
 
              [[:mult [:- a]]] [:- [:mult a]]
              [[:div [:- a]]] [:- [:div a]]
-
 
              [_] form)))))
 
@@ -116,7 +105,7 @@
             (when (= se expr)
               (throw (ex-info "not simplified" {:expr expr
                                                 :exprs (count exprs)})))
-            (recur (conj exprs (simplify-expr expr))
+            (recur (conj exprs se)
                    last-expr))))))
 
 (match [[1 2 3]]
