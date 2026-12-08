@@ -129,10 +129,34 @@
             (recur (conj exprs se)
                    last-expr))))))
 
+(defn no-label-left?
+  [expr]
+  (match expr
+    [:ref _] false
+    [& _] (every? no-label-left? expr)
+    _ true))
+
+(no-label-left? [:+ [:lit [1 2]] [:lit [3 4]]])
+true
+(no-label-left? [:+ [:ref "a"] [:lit [3 4]]])
+false
+
+
+(defn reduce-rule
+  [rules label]
+  (loop [to-expand (->> (get rules label)
+                        (map (fn [expr] [expr (dissoc rules label)]))
+                        (into mt-q))]
+    (if (empty? to-expand)
+      :error
+      (let [[[expr rules] to-expand] ((juxt peek pop) to-expand)]
+        (if (no-label-left? expr)
+          expr
+          nil)))))
+
 (defn part1
   [input]
-  input
-  #_(solve input "SHOVEL"))
+  (reduce-rule input "SHOVEL"))
 
 (defn part2
   [input]
