@@ -55,4 +55,4 @@
 (lib/check
   [part1 sample] "dceacbed"
   [part1 puzzle] "sjgdckfjgdpsdcsj"
-  [part2 puzzle] 0)
+  [part2 puzzle] "cdpskfdgjscp")
