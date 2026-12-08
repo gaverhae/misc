@@ -10,7 +10,7 @@
   (let [[_ seed] (re-matches #"Seed: (.*)" seed)
         [_ start] (re-matches #"Password start: (.*)" start)
         start (->long start)
-        [_ length] (re-matches #"Password length: (.$)" length)
+        [_ length] (re-matches #"Password length: (.*)" length)
         length (->long length)]
     {:seed seed, :start start, :length length}))
 
@@ -32,6 +32,6 @@
 
 (lib/check
   [part1 sample] "dceacbed"
-  [part1 puzzle] 0
+  [part1 puzzle] "sjgdckfjgdpsdcsj"
   #_#_[part2 sample] 0
   #_#_[part2 puzzle] 0)
