@@ -161,7 +161,15 @@
                    (map (fn [[l rs]] [l (->> rs (map rule->labels) (into #{}))]))
                    (into {}))]
   (loop [to-expand (->> (get rules top-label)
-                        (map (fn [expr] [expr (dissoc rules top-label)])))]
+                        (map (fn [expr]
+                               [expr
+                                (->> (dissoc rules top-label)
+                                     (map (fn [[lab rs]]
+                                            [lab
+                                             (->> rs
+                                                  (map (fn [e] (disj e top-label)))
+                                                  set)]))
+                                     (into {}))])))]
     (prn [:ex (count to-expand) (->> to-expand
                                      (map (fn [[_ rules]] (count rules)))
                                      frequencies
@@ -169,11 +177,13 @@
     (if (empty? to-expand)
       :error
       (let [[[expr rules] & to-expand] to-expand]
+        (prn [:expr expr])
         (if-let [l (first expr)]
           (recur (reduce (fn [acc l] (cons l acc))
                          to-expand
                          (->> (get rules l)
                               (map (fn [rule]
+                                     (prn [:rule rule])
                                      [(-> expr
                                           (disj l)
                                           (set/union rule))
