@@ -14,12 +14,28 @@
         length (->long length)]
     {:seed seed, :start start, :length length}))
 
+(defn triangular-numbers
+  []
+  (->> (range)
+       rest
+       (map (fn [n] (/ (* n (inc n)) 2)))))
+
+(defn go-back
+  [n]
+  (loop [ts (triangular-numbers)
+         i 2]
+    (let [[t1 t2] ts]
+      (if (<= t1 n t2)
+        (+ i (- t2 n))
+        (recur (rest ts)
+               (inc i))))))
+
 (defn part1
   [{:keys [seed start length]}]
   (let [end (+ start length)]
     (loop [seed seed
            p 1]
-      (prn [p seed])
+      (prn [:c (count seed)])
       (if (> (count seed) end)
         (subs seed (dec start) (dec end))
         (recur (str seed (apply str (reverse (subs seed (dec p) (dec (* 2 p))))))
@@ -28,10 +44,9 @@
 
 (defn part2
   [input]
-  input)
+  (part1 (update input :start + 100000000000000)))
 
 (lib/check
   [part1 sample] "dceacbed"
   [part1 puzzle] "sjgdckfjgdpsdcsj"
-  #_#_[part2 sample] 0
-  #_#_[part2 puzzle] 0)
+  #_[part2 puzzle] 0)
