@@ -23,28 +23,28 @@
 (defn go-back
   [n]
   (loop [ts (triangular-numbers)
-         i 2]
-    (let [[t1 t2] ts]
-      (if (<= t1 n t2)
-        (+ i (- t2 n))
+         i 1]
+    (let [[t] ts]
+      (if (>= t n)
+        (+ i (- t n))
         (recur (rest ts)
                (inc i))))))
 
 (defn part1
   [{:keys [seed start length]}]
-  (let [start (- start (count seed))
-        end (+ start length)
-        first-100 (loop [cur seed
-                         p 1]
-                    (if (> (count cur) (+ 200 (count seed)))
-                      (subs cur (count seed) (+ 101 (count seed)))
-                      (recur (str cur (apply str (reverse (subs cur (dec p) (dec (* 2 p))))))
-                             (inc p))))]
+  (let [end (+ start length)
+        p-length 10000
+        padded (loop [seed seed
+                      p 1]
+                 (if (> (count seed) p-length)
+                   seed
+                   (recur (str seed (apply str (reverse (subs seed (dec p) (dec (* 2 p))))))
+                          (inc p))))]
     (->> (range start end)
          (map (fn [p]
                 (loop [p p]
-                  (if (<= 1 p 100)
-                    (get first-100 (dec p))
+                  (if (< 0 p (count padded))
+                    (get padded (dec p))
                     (recur (go-back p))))))
          (apply str))))
 
@@ -55,4 +55,4 @@
 (lib/check
   [part1 sample] "dceacbed"
   [part1 puzzle] "sjgdckfjgdpsdcsj"
-  #_#_[part2 puzzle] 0)
+  [part2 puzzle] 0)
