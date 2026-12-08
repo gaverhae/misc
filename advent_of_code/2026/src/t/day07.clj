@@ -18,14 +18,17 @@
 (defn parse
   [lines]
   (->> lines
-       (map (fn [line]
-              (match (second (p line))
-                [:is-at [:name a] [:num y] [:num x]] [[a [:lit [(->long y) (->long x)]]
-                #_=> [:= [:ref a] [:lit [(->long y) (->long x)]]]
-                [:is-from [:name a] [:num dy] [:num dx] [:name b]]
-                #_=> [:= [:ref a] [:+ [:ref b] [:lit [(->long dy) (->long dx)]]]]
-                [:between [:name a] [:name b] [:name c]]
-                #_=> [:= [:ref a] [:div [:+ [:ref b] [:ref c]]]])))))
+       (mapcat (fn [line]
+                 (match (second (p line))
+                   [:is-at [:name a] [:num y] [:num x]] [[a [:lit [(->long y) (->long x)]]]]
+                   [:is-from [:name a] [:num dy] [:num dx] [:name b]] [[a [:+ [:lit [(->long dy) (->long dx)]] [:ref b]]]
+                                                                       [b [:+ [:lit [(- (->long dy)) (- (->long dx))]] [:ref a]]]]
+                   [:between [:name a] [:name b] [:name c]] [[a [:+ [:div [:ref b]] [:div [:ref c]]]]
+                                                             [b [:- [:mult [:ref a]] [:ref c]]]
+                                                             [c [:- [:mult [:ref a]] [:ref b]]]])))
+       (reduce (fn [acc [label rule]]
+                 (update acc label (fnil conj #{}) rule))
+               {})))
 
 (defn select-relevant-rules
   [rules label]
@@ -43,8 +46,7 @@
                                     (->> rs (map (fn [r] [r l])))))
                           (reduce (fn [acc [r l]]
                                     (update acc r (fnil conj #{}) l))))
-        h (fn ! [labels rules]
-
+        h (fn ! [labels rules])]))
 
 (defn simplify-expr
   [expression]
@@ -130,7 +132,7 @@
 (defn part1
   [input]
   input
-  (solve input "SHOVEL"))
+  #_(solve input "SHOVEL"))
 
 (defn part2
   [input]
