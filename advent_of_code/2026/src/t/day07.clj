@@ -129,17 +129,17 @@
             (recur (conj exprs se)
                    last-expr))))))
 
-(defn no-label-left?
+(defn find-label
   [expr]
   (match expr
-    [:ref _] false
-    [& _] (every? no-label-left? expr)
-    _ true))
+    [:ref a] a
+    [& _] (some find-label expr)
+    _ nil))
 
-(no-label-left? [:+ [:lit [1 2]] [:lit [3 4]]])
-true
-(no-label-left? [:+ [:ref "a"] [:lit [3 4]]])
-false
+(find-label [:+ [:lit [1 2]] [:lit [3 4]]])
+nil
+(find-label [:+ [:ref "a"] [:lit [3 4]]])
+"a"
 
 
 (defn reduce-rule
