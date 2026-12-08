@@ -32,24 +32,12 @@
 
 (defn part1
   [{:keys [seed start length]}]
-  (let [end (+ start length)
-        p-length 10000
-        padded (loop [seed seed
-                      p 1]
-                 (if (> (count seed) p-length)
-                   seed
-                   (recur (str seed (apply str (reverse (subs seed (dec p) (dec (* 2 p))))))
-                          (inc p))))]
-    (->> (range start end)
-         (map (fn [p]
-                (let [p (loop [prev Long/MAX_VALUE
-                               p (- p (dec (count seed)))]
-                          (prn [:prev prev :p p])
-                          (if (>= p prev)
-                            prev
-                            (recur p (go-back p))))]
-                  (get padded (dec p)))))
-         (apply str))))
+  (->> (range start (+ start length))
+       (map (fn ! [p]
+              (if (<= 0 (dec p) (dec (count seed)))
+                (get seed (dec p))
+                (! (go-back (- p (count seed)))))))
+       (apply str)))
 
 (defn part2
   [input]
