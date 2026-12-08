@@ -15,15 +15,23 @@
     {:seed seed, :start start, :length length}))
 
 (defn part1
-  [input]
-  input)
+  [{:keys [seed start length]}]
+  (let [end (+ start length)]
+    (loop [seed seed
+           p 1]
+      (prn [p seed])
+      (if (> (count seed) end)
+        (subs seed (dec start) (dec end))
+        (recur (str seed (apply str (reverse (subs seed (dec p) (dec (* 2 p))))))
+               (inc p))))))
+
 
 (defn part2
   [input]
   input)
 
 (lib/check
-  [part1 sample] 0
-  #_#_[part1 puzzle] 0
+  [part1 sample] "dceacbed"
+  [part1 puzzle] 0
   #_#_[part2 sample] 0
   #_#_[part2 puzzle] 0)
