@@ -18,17 +18,14 @@
 (defn parse
   [lines]
   (->> lines
-       (mapcat (fn [line]
-                 (match (second (p line))
-                   [:is-at [:name a] [:num y] [:num x]] [[a [:lit [(->long y) (->long x)]]]]
-                   [:is-from [:name a] [:num dy] [:num dx] [:name b]] [[a [:+ [:lit [(->long dy) (->long dx)]] [:ref b]]]
-                                                                       [b [:+ [:lit [(- (->long dy)) (- (->long dx))]] [:ref a]]]]
-                   [:between [:name a] [:name b] [:name c]] [[a [:+ [:div [:ref b]] [:div [:ref c]]]]
-                                                             [b [:- [:mult [:ref a]] [:ref c]]]
-                                                             [c [:- [:mult [:ref a]] [:ref b]]]])))
-       (reduce (fn [acc [label rule]]
-                 (update acc label (fnil conj #{}) rule))
-               {})))
+       (map (fn [line]
+              (match (second (p line))
+                [:is-at [:name a] [:num y] [:num x]] {a [:= [:ref a] [:lit [(->long y) (->long x)]]]}
+                [:is-from [:name a] [:num dy] [:num dx] [:name b]] {a [:+ [:lit [(->long dy) (->long dx)]] [:ref b]]
+                                                                    b [:+ [:lit [(- (->long dy)) (- (->long dx))]] [:ref a]]}
+                [:between [:name a] [:name b] [:name c]] {a [:+ [:div [:ref b]] [:div [:ref c]]]
+                                                          b [:- [:mult [:ref a]] [:ref c]]
+                                                          c [:- [:mult [:ref a]] [:ref b]]})))))
 
 (defn select-relevant-rules
   [rules label]
@@ -197,13 +194,14 @@
 
 (defn part1
   [input]
-  (reduce-rule input "SHOVEL"))
+  input
+  #_(reduce-rule input "SHOVEL"))
 
 (defn part2
   [input]
   (find-ruleset input "X"))
 
 (lib/check
-  #_#_[part1 sample] [10185 13797]
+  [part1 sample] [10185 13797]
   #_#_[part1 puzzle] [15794 14080]
-  [part2 puzzle] 0)
+  #_#_[part2 puzzle] 0)
