@@ -66,27 +66,12 @@
              [[:+ [:+ [:lit a] b] [:+ [:lit c] d]]] [:+ [:+ [:lit a] [:lit c]] [:+ b d]]
              [[:- [:+ a b]]] [:+ [:- a] [:- b]]
 
-             [[:= [:- a] b]] [:= a [:- b]]
-
-             [[:= [:lit a] rhs]] [:= rhs [:lit a]]
-             [[:= [:+ [:lit a] lhs] rhs]] [:= lhs [:- rhs [:lit a]]]
-
-             [[:= lhs [:+ [:ref r] rhs]]] [:= [:ref r] [:- lhs rhs]]
-             [[:= lhs [:+ rhs [:ref r]]]] [:= [:ref r] [:- lhs rhs]]
-             [[:= [:+ [:ref r] lhs] rhs]] [:= [:ref r] [:- rhs lhs]]
-             [[:= [:+ lhs [:ref r]] rhs]] [:= [:ref r] [:- rhs lhs]]
-
              [[:div [:+ a b]]] [:+ [:div a] [:div b]]
              [[:mult [:+ a b]]] [:+ [:mult a] [:mult b]]
              [[:div [:mult a]]] a
              [[:mult [:div a]]] a
              [[:div [:lit [y x]]]] [:lit [(/ y 2) (/ x 2)]]
              [[:mult [:lit [y x]]]] [:lit [(* y 2) (* x 2)]]
-             [[:= [:+ [:div a] lhs] rhs]] [:= a [:mult [:- rhs lhs]]]
-             [[:= [:+ a b] c]] [:= a [:- c b]]
-
-             [[:= [:div a] b]] [:= a [:mult b]]
-             [[:= [:mult a] b]] [:= a [:div b]]
 
              [[:mult [:- a]]] [:- [:mult a]]
              [[:div [:- a]]] [:- [:div a]]
@@ -153,10 +138,12 @@
                                               (map (fn [[lab rs]]
                                                      [lab (->> rs
                                                                (map (fn [e]
-                                                                      (replace-in e l r)))
+                                                                      (simplify-expr
+                                                                        (replace-in e l r))))
                                                                set)]))
                                               (into {}))]
-                               [(replace-in expr l r) rules])))
+                               [(simplify-expr (replace-in expr l r))
+                                rules])))
                       (reduce (fn [acc l] (cons l acc)) to-expand)))
           expr)))))
 
