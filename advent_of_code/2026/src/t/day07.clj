@@ -138,15 +138,14 @@
 (defn reduce-rule
   [rules label]
   (loop [to-expand (->> (get rules label)
-                        (map (fn [expr] [expr (dissoc rules label)]))
-                        (into mt-q))]
+                        (map (fn [expr] [expr (dissoc rules label)])))]
     (prn [:ex (count to-expand) (->> to-expand
                                      (map (fn [[_ rules]] (count rules)))
                                      frequencies
                                      sort)])
     (if (empty? to-expand)
       :error
-      (let [[[expr rules] to-expand] ((juxt peek pop) to-expand)]
+      (let [[[expr rules] & to-expand] to-expand]
         (if-let [l (find-label expr)]
           (recur (->> (get rules l)
                       (map (fn [r]
@@ -158,7 +157,7 @@
                                                                set)]))
                                               (into {}))]
                                [(replace-in expr l r) rules])))
-                      (reduce conj to-expand)))
+                      (reduce (fn [acc l] (cons l acc)) to-expand)))
           expr)))))
 
 (defn part1
