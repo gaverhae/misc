@@ -169,7 +169,11 @@
 
 (defn part2
   [input]
-  (close-loop input))
+  (->> (close-loop input)
+       (map (fn [[[y x] c]]
+              (let [v ({"|" 2, "-" 3, "F" 5, "7" 7, "L" 11, "J" 13} c)]
+                (* v (+ 1 y (* 1000 x))))))
+       (reduce + 0)))
 
 (lib/check
   #_#_[part1 sample] 290521
