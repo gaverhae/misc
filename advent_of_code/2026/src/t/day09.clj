@@ -118,7 +118,7 @@
                                       [_ _ _ _] e))])
                              (into {}))]
           (if (= board new-board)
-            (loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
+            (loop [to-check [[[[[0 0] :right]] (->> (dissoc board [0 0])
                                                         (remove (fn [[p c]] (= #{"#"} c)))
                                                         (into {}))]]
                    seen? #{}
@@ -156,12 +156,12 @@
                                                             ["|" :down] :down
                                                             ["J" :down] :left
                                                             ["L" :down] :right)]))
-                                          (remove seen?)
+                                          #_(remove seen?)
                                           (map (fn [p]
                                                  [(conj path p) (dissoc board new-pos)])))
                                      to-check)
-                             (inc i)
-                             (conj seen? [[y x] dir])))))))
+                             (conj seen? [[y x] dir])
+                             (inc i)))))))
             (recur new-board)))))))
 
 (defn part1
@@ -176,10 +176,10 @@
 (defn part2
   [input]
   (->> (close-loop input)
-       (map (fn [[[y x] c]]
+       #_(map (fn [[[y x] c]]
               (let [v ({"|" 2, "-" 3, "F" 5, "7" 7, "L" 11, "J" 13} c)]
                 (* v (+ 1 y (* 1000 x))))))
-       (reduce + 0)))
+       #_(reduce + 0)))
 
 (lib/check
   #_#_[part1 sample] 290521
