@@ -124,7 +124,7 @@
               (if (empty? to-check)
                 :error
                 (let [[[path board] & to-check] to-check]
-                  (prn [:path path :board (sort board)])
+                  (prn [:path (count path) :board (count board) :to-check (->> to-check (map second) (map count) frequencies)])
                   (let [[[y x] c dir] (peek path)
                         new-pos (case dir
                                   :left [y (dec x)]
@@ -133,29 +133,29 @@
                                   :down [(inc y) x])]
                     (if (and (= [0 0] new-pos) (empty? board))
                       path
-                      (recur (->> (get board new-pos)
-                                  (filter (case dir
-                                            :left #{"L" "F" "-"}
-                                            :right #{"7" "-" "J"}
-                                            :up #{"|" "7" "F"}
-                                            :down #{"|" "J" "L"}))
-                                  (map (fn [c]
-                                         [new-pos c (case [c dir]
-                                                      ["L" :left] :up
-                                                      ["F" :left] :down
-                                                      ["-" :left] :left
-                                                      ["-" :right] :right
-                                                      ["7" :right] :down
-                                                      ["J" :right] :up
-                                                      ["|" :up] :up
-                                                      ["7" :up] :left
-                                                      ["F" :up] :right
-                                                      ["|" :down] :down
-                                                      ["J" :down] :left
-                                                      ["L" :down] :right)]))
-                                  (map (fn [p]
-                                         [(conj path p) (dissoc board new-pos)]))
-                                  (concat to-check))))))))
+                      (recur (concat (->> (get board new-pos)
+                                          (filter (case dir
+                                                    :left #{"L" "F" "-"}
+                                                    :right #{"7" "-" "J"}
+                                                    :up #{"|" "7" "F"}
+                                                    :down #{"|" "J" "L"}))
+                                          (map (fn [c]
+                                                 [new-pos c (case [c dir]
+                                                              ["L" :left] :up
+                                                              ["F" :left] :down
+                                                              ["-" :left] :left
+                                                              ["-" :right] :right
+                                                              ["7" :right] :down
+                                                              ["J" :right] :up
+                                                              ["|" :up] :up
+                                                              ["7" :up] :left
+                                                              ["F" :up] :right
+                                                              ["|" :down] :down
+                                                              ["J" :down] :left
+                                                              ["L" :down] :right)]))
+                                          (map (fn [p]
+                                                 [(conj path p) (dissoc board new-pos)])))
+                                     to-check)))))))
             (recur new-board)))))))
 
 (defn part1
@@ -212,4 +212,4 @@
           "|........."
           "..||..-.-."
           ".........."]] 2663193
-  #_#_[part2 puzzle] 0)
+  [part2 puzzle] 0)
