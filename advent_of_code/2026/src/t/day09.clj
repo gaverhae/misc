@@ -118,20 +118,21 @@
                                       [_ _ _ _] e))])
                              (into {}))]
           (if (= board new-board)
-            (loop [to-check [[[[[0 0] "F" :right]] (dissoc board [0 0])]]]
-              (prn [:to-check to-check :board (sort board)])
+            (loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
+                                                        (remove (fn [[p c]] (= #{"#"} c)))
+                                                        (into {}))]]]
               (if (empty? to-check)
                 :error
                 (let [[[path board] & to-check] to-check]
                   (prn [:path path :board (sort board)])
-                  (if (empty? board)
-                    path
-                    (let [[[y x] c dir] (peek path)
-                          new-pos (case dir
-                                    :left [y (dec x)]
-                                    :right [y (inc x)]
-                                    :up [(dec y) x]
-                                    :down [(inc y) x])]
+                  (let [[[y x] c dir] (peek path)
+                        new-pos (case dir
+                                  :left [y (dec x)]
+                                  :right [y (inc x)]
+                                  :up [(dec y) x]
+                                  :down [(inc y) x])]
+                    (if (and (= [0 0] new-pos) (empty? board))
+                      path
                       (recur (->> (get board new-pos)
                                   (filter (case dir
                                             :left #{"L" "F" "-"}
