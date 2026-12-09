@@ -127,7 +127,7 @@
                 (let [[[path board] & to-check] to-check]
                   (when (zero? (rem i 10000000))
                     (prn [:path (count path) :board (count board) :to-check (->> to-check (map second) (map count) frequencies sort)]))
-                  (let [[[y x] c dir] (peek path)
+                  (let [[[y x] dir] (peek path)
                         new-pos (case dir
                                   :left [y (dec x)]
                                   :right [y (inc x)]
@@ -142,19 +142,19 @@
                                                     :up #{"|" "7" "F"}
                                                     :down #{"|" "J" "L"}))
                                           (map (fn [c]
-                                                 [new-pos c (case [c dir]
-                                                              ["L" :left] :up
-                                                              ["F" :left] :down
-                                                              ["-" :left] :left
-                                                              ["-" :right] :right
-                                                              ["7" :right] :down
-                                                              ["J" :right] :up
-                                                              ["|" :up] :up
-                                                              ["7" :up] :left
-                                                              ["F" :up] :right
-                                                              ["|" :down] :down
-                                                              ["J" :down] :left
-                                                              ["L" :down] :right)]))
+                                                 [new-pos (case [c dir]
+                                                            ["L" :left] :up
+                                                            ["F" :left] :down
+                                                            ["-" :left] :left
+                                                            ["-" :right] :right
+                                                            ["7" :right] :down
+                                                            ["J" :right] :up
+                                                            ["|" :up] :up
+                                                            ["7" :up] :left
+                                                            ["F" :up] :right
+                                                            ["|" :down] :down
+                                                            ["J" :down] :left
+                                                            ["L" :down] :right)]))
                                           (map (fn [p]
                                                  [(conj path p) (dissoc board new-pos)])))
                                      to-check)
