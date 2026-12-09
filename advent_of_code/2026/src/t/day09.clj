@@ -61,7 +61,12 @@
 
 (defn part1
   [input]
-  (->> (complete input) sort))
+  (->> (complete input)
+       (remove (fn [[_ c]] (contains? #{"#" "."} c)))
+       (map (fn [[[y x] c]]
+              (let [v ({"|" 2, "-" 3, "F" 5, "7" 7, "L" 11, "J" 13} c)]
+                (* v (+ 1 y (* 1000 x))))))
+       (reduce + 0)))
 
 (defn part2
   [input]
@@ -69,10 +74,10 @@
 
 (lib/check
   [part1 sample] 290521
-  #_#_[part1 ["F-7"
+  [part1 ["F-7"
           "|#|"
           "L-J"]] 50104
-  #_#_[part1 [".........."
+  [part1 [".........."
           ".|.F..|..."
           "..|....-.."
           "...L.F-..J"
@@ -82,7 +87,7 @@
           "|........."
           "..||..-.-."
           ".........."]] 1853455
-  #_#_[part1 ["F7F-.....7"
+  [part1 ["F7F-.....7"
           "|||F..|L.."
           "..||FJL-.."
           "...LJF-..J"
@@ -92,6 +97,6 @@
           "|||F...JLJ"
           "||||..---7"
           "LJLJL----J"]] 1853455
-  #_#_[part1 puzzle] 0
+  [part1 puzzle] 7972978718
   #_#_[part2 sample] 0
   #_#_[part2 puzzle] 0)
