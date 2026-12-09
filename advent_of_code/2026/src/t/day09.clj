@@ -32,7 +32,7 @@
       (let [new-board (->> (for [y (range h)
                                  x (range w)
                                  :let [p [y x]
-                                       e (get board p)
+                                       e (get board p "#")
                                        left (open? (get board [y (dec x)] "#") open-right?)
                                        right (open? (get board [y (inc x)] "#") open-left?)
                                        up (open? (get board [(dec y) x] "#") open-down?)
@@ -83,7 +83,7 @@
         (let [new-board (->> (for [y (range h)
                                    x (range w)
                                    :let [p [y x]
-                                         e (get board p)
+                                         e (get board p #{"#"})
                                          left (status? (get board [y (dec x)] #{"#"}) open-right?)
                                          right (status? (get board [y (inc x)] #{"#"}) open-left?)
                                          up (status? (get board [(dec y) x] #{"#"}) open-down?)
@@ -119,7 +119,7 @@
                              (into {}))]
           (if (= board new-board)
             (loop [to-check [[[[[0 0] "F" :right]] (dissoc board [0 0])]]]
-              (prn [:to-check to-check])
+              (prn [:to-check to-check :board (sort board)])
               (if (empty? to-check)
                 :error
                 (let [[[path board] & to-check] to-check]
