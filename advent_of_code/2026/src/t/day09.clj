@@ -38,8 +38,12 @@
                              [p (if (known? e)
                                   e
                                   (match [left up right down]
-                                    [(:or "L" "F") (:or "7" "F") _ _] "J"
-                                    [(:or "L" "F") _ (:or "J" "7") _] "-"
+                                    [(:or "L" "F" "-") (:or "7" "F" "|") _ _] "J"
+                                    [(:or "L" "F" "-") _ (:or "J" "7" "-") _] "-"
+                                    [(:or "L" "F" "-") _ _ (:or "J" "L" "|")] "7"
+                                    [_ (:or "7" "F" "|") (:or "J" "7" "-") _] "L"
+                                    [_ (:or "7" "F" "|") _ (:or "J" "L" "|")] "|"
+                                    [_ _ (:or "J" "7" "-") (:or "J" "L" "|")] "F"
 
                                     ["#" "#" _ _] "F"
                                     ["#" _ "#" _] "|"
@@ -77,7 +81,7 @@
 
 (defn part1
   [input]
-  (complete input))
+  (->> (complete input) sort))
 
 (defn part2
   [input]
