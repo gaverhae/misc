@@ -13,6 +13,7 @@
                                    (map-indexed (fn [x c]
                                                   [[y x] (str c)])))))
                (apply concat)
+               (remove (fn [[p c]] (= c "#")))
                (into {}))
    :h (count lines)
    :w (count (first lines))})
@@ -117,7 +118,43 @@
                                       [_ _ _ _] e))])
                              (into {}))]
           (if (= board new-board)
-            [:error (sort board)]
+            (loop [to-check [[[[[0 0] "F" :right]] (dissoc board [0 0])]]]
+              (prn [:to-check to-check])
+              (if (empty? to-check)
+                :error
+                (let [[[path board] & to-check] to-check]
+                  (prn [:path path :board (sort board)])
+                  (if (empty? board)
+                    path
+                    (let [[[y x] c dir] (peek path)
+                          new-pos (case dir
+                                    :left [y (dec x)]
+                                    :right [y (inc x)]
+                                    :up [(dec y) x]
+                                    :down [(inc y) x])]
+                      (recur (->> (get board new-pos)
+                                  (filter (case dir
+                                            :left #{"L" "F" "-"}
+                                            :right #{"7" "-" "J"}
+                                            :up #{"|" "7" "F"}
+                                            :down #{"|" "J" "L"}))
+                                  (map (fn [c]
+                                         [new-pos c (case [c dir]
+                                                      ["L" :left] :up
+                                                      ["F" :left] :down
+                                                      ["-" :left] :left
+                                                      ["-" :right] :right
+                                                      ["7" :right] :down
+                                                      ["J" :right] :up
+                                                      ["|" :up] :up
+                                                      ["7" :up] :left
+                                                      ["F" :up] :right
+                                                      ["|" :down] :down
+                                                      ["J" :down] :left
+                                                      ["L" :down] :right)]))
+                                  (map (fn [p]
+                                         [(conj path p) (dissoc board new-pos)]))
+                                  (concat to-check))))))))
             (recur new-board)))))))
 
 (defn part1
