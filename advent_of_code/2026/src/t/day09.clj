@@ -120,11 +120,13 @@
           (if (= board new-board)
             (loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
                                                         (remove (fn [[p c]] (= #{"#"} c)))
-                                                        (into {}))]]]
+                                                        (into {}))]]
+                   i 0]
               (if (empty? to-check)
                 :error
                 (let [[[path board] & to-check] to-check]
-                  (prn [:path (count path) :board (count board) :to-check (->> to-check (map second) (map count) frequencies)])
+                  (when (zero? (rem i 10000000))
+                    (prn [:path (count path) :board (count board) :to-check (->> to-check (map second) (map count) frequencies sort)]))
                   (let [[[y x] c dir] (peek path)
                         new-pos (case dir
                                   :left [y (dec x)]
@@ -155,7 +157,8 @@
                                                               ["L" :down] :right)]))
                                           (map (fn [p]
                                                  [(conj path p) (dissoc board new-pos)])))
-                                     to-check)))))))
+                                     to-check)
+                             (inc i)))))))
             (recur new-board)))))))
 
 (defn part1
@@ -202,7 +205,7 @@
           "LJLJL----J"]] 1853455
   #_#_[part1 puzzle] 7972978718
   [part2 sample] 662985
-  #_#_[part2 [".........."
+  [part2 [".........."
           ".|.F..|..."
           "..|....-.."
           "...L.F-..J"
