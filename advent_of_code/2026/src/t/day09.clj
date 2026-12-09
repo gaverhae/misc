@@ -64,7 +64,8 @@
   (let [board (->> board
                    (map (fn [[p c]] [p (if (= "." c)
                                          #{"-" "L" "J" "F" "7" "|"}
-                                         #{c})])))
+                                         #{c})]))
+                   (into {}))
         open-left? #{"7" "J" "-"}
         open-down? #{"7" "F" "|"}
         open-up? #{"J" "L" "|"}
@@ -73,6 +74,7 @@
                                         (empty? (set/intersection v open-dir?)) :closed
                                         :else :unknown))]
     (loop [board board]
+      (prn [:board (sort board)])
       (if (->> board (every? (fn [[_ c]] (= 1 (count c)))))
         (->> board
              (map (fn [[p c]] [p (first c)]))
@@ -115,7 +117,7 @@
                                       [_ _ _ _] e))])
                              (into {}))]
           (if (= board new-board)
-            [:error board]
+            [:error (sort board)]
             (recur new-board)))))))
 
 (defn part1
