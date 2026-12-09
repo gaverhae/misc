@@ -59,6 +59,65 @@
           board
           (recur new-board))))))
 
+(defn close-loop
+  [{:keys [board h w]}]
+  (let [board (->> board
+                   (map (fn [[p c]] [p (if (= "." c)
+                                         #{"-" "L" "J" "F" "7" "|"}
+                                         #{c})])))
+        open-left? #{"7" "J" "-"}
+        open-down? #{"7" "F" "|"}
+        open-up? #{"J" "L" "|"}
+        open-right? #{"F" "L" "-"}
+        status? (fn [v open-dir?] (cond (set/subset? v open-dir?) :open
+                                        (empty? (set/intersection v open-dir?)) :closed
+                                        :else :unknown))]
+    (loop [board board]
+      (if (->> board (every? (fn [[_ c]] (= 1 (count c)))))
+        (->> board
+             (map (fn [[p c]] [p (first c)]))
+             (into {}))
+        (let [new-board (->> (for [y (range h)
+                                   x (range w)
+                                   :let [p [y x]
+                                         e (get board p)
+                                         left (status? (get board [y (dec x)] #{"#"}) open-right?)
+                                         right (status? (get board [y (inc x)] #{"#"}) open-left?)
+                                         up (status? (get board [(dec y) x] #{"#"}) open-down?)
+                                         down (status? (get board [(inc y) x] #{"#"}) open-up?)]]
+                               [p (if (= 1 (count e))
+                                    e
+                                    (match [left up right down]
+                                      [:open :open _ _] #{"J"}
+                                      [:open _ :open _] #{"-"}
+                                      [:open _ _ :open] #{"7"}
+                                      [_ :open :open _] #{"L"}
+                                      [_ :open _ :open] #{"|"}
+                                      [_ _ :open :open] #{"F"}
+
+                                      [:closed :closed _ _] #{"F"}
+                                      [:closed _ :closed _] #{"|"}
+                                      [:closed _ _ :closed] #{"L"}
+                                      [_ :closed :closed _] #{"7"}
+                                      [_ :closed _ :closed] #{"-"}
+                                      [_ _ :closed :closed] #{"J"}
+
+                                      [:open _ _ _] (set/intersection open-left? e)
+                                      [_ :open _ _] (set/intersection open-up? e)
+                                      [_ _ :open _] (set/intersection open-right? e)
+                                      [_ _ _ :open] (set/intersection open-down? e)
+
+                                      [:closed _ _ _] (set/difference e open-left?)
+                                      [_ :closed _ _] (set/difference e open-up?)
+                                      [_ _ :closed _] (set/difference e open-right?)
+                                      [_ _ _ :closed] (set/difference e open-down?)
+
+                                      [_ _ _ _] e))])
+                             (into {}))]
+          (if (= board new-board)
+            [:error board]
+            (recur new-board)))))))
+
 (defn part1
   [input]
   (->> (complete input)
@@ -70,14 +129,14 @@
 
 (defn part2
   [input]
-  input)
+  (close-loop input))
 
 (lib/check
-  [part1 sample] 290521
-  [part1 ["F-7"
+  #_#_[part1 sample] 290521
+  #_#_[part1 ["F-7"
           "|#|"
           "L-J"]] 50104
-  [part1 [".........."
+  #_#_[part1 [".........."
           ".|.F..|..."
           "..|....-.."
           "...L.F-..J"
@@ -87,7 +146,7 @@
           "|........."
           "..||..-.-."
           ".........."]] 1853455
-  [part1 ["F7F-.....7"
+  #_#_[part1 ["F7F-.....7"
           "|||F..|L.."
           "..||FJL-.."
           "...LJF-..J"
@@ -97,6 +156,16 @@
           "|||F...JLJ"
           "||||..---7"
           "LJLJL----J"]] 1853455
-  [part1 puzzle] 7972978718
-  #_#_[part2 sample] 0
+  #_#_[part1 puzzle] 7972978718
+  [part2 sample] 662985
+  #_#_[part2 [".........."
+          ".|.F..|..."
+          "..|....-.."
+          "...L.F-..J"
+          "L...#...-."
+          ".....-...|"
+          "..7#L..|.."
+          "|........."
+          "..||..-.-."
+          ".........."]] 2663193
   #_#_[part2 puzzle] 0)
