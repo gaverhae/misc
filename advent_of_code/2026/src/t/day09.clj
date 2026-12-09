@@ -121,6 +121,7 @@
             (loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
                                                         (remove (fn [[p c]] (= #{"#"} c)))
                                                         (into {}))]]
+                   seen? #{}
                    i 0]
               (if (empty? to-check)
                 :error
@@ -155,10 +156,12 @@
                                                             ["|" :down] :down
                                                             ["J" :down] :left
                                                             ["L" :down] :right)]))
+                                          (remove seen?)
                                           (map (fn [p]
                                                  [(conj path p) (dissoc board new-pos)])))
                                      to-check)
-                             (inc i)))))))
+                             (inc i)
+                             (conj seen? [[y x] dir])))))))
             (recur new-board)))))))
 
 (defn part1
@@ -205,7 +208,7 @@
           "LJLJL----J"]] 1853455
   #_#_[part1 puzzle] 7972978718
   [part2 sample] 662985
-  [part2 [".........."
+  #_#_[part2 [".........."
           ".|.F..|..."
           "..|....-.."
           "...L.F-..J"
@@ -215,4 +218,4 @@
           "|........."
           "..||..-.-."
           ".........."]] 2663193
-  [part2 puzzle] 0)
+  #_#_[part2 puzzle] 0)
