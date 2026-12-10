@@ -121,6 +121,7 @@
             (loop [to-check [[[[[0 0] :right]] (->> (dissoc board [0 0])
                                                         (remove (fn [[p c]] (= #{"#"} c)))
                                                         (into {}))]]
+                   longest {}
                    i 0]
               (if (empty? to-check)
                 :error
@@ -155,9 +156,11 @@
                                                             ["|" :down] :down
                                                             ["J" :down] :left
                                                             ["L" :down] :right)]))
+                                          (remove (fn [p] (< (count path) (longest p 0))))
                                           (map (fn [p]
                                                  [(conj path p) (dissoc board new-pos)])))
                                      to-check)
+                             (update longest [[y x] dir] (fnil max 0) (count path))
                              (inc i)))))))
             (recur new-board)))))))
 
@@ -205,7 +208,7 @@
           "LJLJL----J"]] 1853455
   #_#_[part1 puzzle] 7972978718
   [part2 sample] 662985
-  #_#_[part2 [".........."
+  [part2 [".........."
           ".|.F..|..."
           "..|....-.."
           "...L.F-..J"
