@@ -87,38 +87,52 @@
                                          left (status? (get board [y (dec x)] #{"#"}) open-right?)
                                          right (status? (get board [y (inc x)] #{"#"}) open-left?)
                                          up (status? (get board [(dec y) x] #{"#"}) open-down?)
-                                         down (status? (get board [(inc y) x] #{"#"}) open-up?)]]
+                                         down (status? (get board [(inc y) x] #{"#"}) open-up?)]
+                                   :when (do
+                                           (when (= [y x] [2 9])
+                                             (prn [e left right up down (get board [y (inc x)] #{"#"})
+                                                   (set/subset? #{"#"} open-left?)
+                                                   (empty? (set/intersection #{"#"} open-left?))
+                                                   (set/intersection #{"#"} open-left?)
+                                                   ]))
+                                           true)
+                                   ]
                                [p (if (= 1 (count e))
                                     e
-                                    (match [left up right down]
-                                      [:open :open _ _] #{"J"}
-                                      [:open _ :open _] #{"-"}
-                                      [:open _ _ :open] #{"7"}
-                                      [_ :open :open _] #{"L"}
-                                      [_ :open _ :open] #{"|"}
-                                      [_ _ :open :open] #{"F"}
+                                    (let [e (match [left up right down]
+                                              [:open :open _ _] #{"J"}
+                                              [:open _ :open _] #{"-"}
+                                              [:open _ _ :open] #{"7"}
+                                              [_ :open :open _] #{"L"}
+                                              [_ :open _ :open] #{"|"}
+                                              [_ _ :open :open] #{"F"}
 
-                                      [:closed :closed _ _] #{"F"}
-                                      [:closed _ :closed _] #{"|"}
-                                      [:closed _ _ :closed] #{"L"}
-                                      [_ :closed :closed _] #{"7"}
-                                      [_ :closed _ :closed] #{"-"}
-                                      [_ _ :closed :closed] #{"J"}
+                                              [:closed :closed _ _] #{"F"}
+                                              [:closed _ :closed _] #{"|"}
+                                              [:closed _ _ :closed] #{"L"}
+                                              [_ :closed :closed _] #{"7"}
+                                              [_ :closed _ :closed] #{"-"}
+                                              [_ _ :closed :closed] #{"J"}
 
-                                      [:open _ _ _] (set/intersection open-left? e)
-                                      [_ :open _ _] (set/intersection open-up? e)
-                                      [_ _ :open _] (set/intersection open-right? e)
-                                      [_ _ _ :open] (set/intersection open-down? e)
+                                              [_ _ _ _] e)
+                                          e (match [left up right down]
+                                              [:open _ _ _] (set/intersection open-left? e)
+                                              [_ :open _ _] (set/intersection open-up? e)
+                                              [_ _ :open _] (set/intersection open-right? e)
+                                              [_ _ _ :open] (set/intersection open-down? e)
+                                              [_ _ _ _] e)
+                                          e (match [left up right down]
+                                              [:closed _ _ _] (set/difference e open-left?)
+                                              [_ :closed _ _] (set/difference e open-up?)
+                                              [_ _ :closed _] (set/difference e open-right?)
+                                              [_ _ _ :closed] (set/difference e open-down?)
 
-                                      [:closed _ _ _] (set/difference e open-left?)
-                                      [_ :closed _ _] (set/difference e open-up?)
-                                      [_ _ :closed _] (set/difference e open-right?)
-                                      [_ _ _ :closed] (set/difference e open-down?)
-
-                                      [_ _ _ _] e))])
+                                              [_ _ _ _] e)]
+                                      e))])
                              (into {}))]
           (if (= board new-board)
-            (loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
+            board
+            #_(loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
                                                         (remove (fn [[p c]] (= #{"#"} c)))
                                                         (into {}))]]
                    i 0]
@@ -174,10 +188,12 @@
 (defn part2
   [input]
   (->> (close-loop input)
-       (map (fn [[[y x] c]]
+       sort
+       (prn)
+       #_(map (fn [[[y x] c]]
               (let [v ({"|" 2, "-" 3, "F" 5, "7" 7, "L" 11, "J" 13} c)]
                 (* v (+ 1 y (* 1000 x))))))
-       (reduce + 0)))
+       #_(reduce + 0)))
 
 (lib/check
   #_#_[part1 sample] 290521
@@ -206,7 +222,7 @@
           "LJLJL----J"]] 1853455
   #_#_[part1 puzzle] 7972978718
   #_#_[part2 sample] 662985
-  #_#_[part2 [".........."
+  [part2 [".........."
           ".|.F..|..."
           "..|....-.."
           "...L.F-..J"
@@ -216,4 +232,4 @@
           "|........."
           "..||..-.-."
           ".........."]] 2663193
-  [part2 puzzle] 0)
+  #_#_[part2 puzzle] 0)
