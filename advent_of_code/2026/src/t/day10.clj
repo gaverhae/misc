@@ -96,5 +96,5 @@
 (lib/check
   #_#_[part1 sample] 48384
   #_#_[part1 puzzle] 38725779456
-  [part2 sample] (* 21 16 34)
-  #_#_[part2 puzzle] 0)
+  #_#_[part2 sample] (* 21 16 34)
+  [part2 puzzle] 1069376000)
