@@ -71,22 +71,20 @@
                                            target
                                            [y x])))))))))]
 
-    (loop [to-check [robots]
-           seen? #{}
-           iter 0]
-      (or (->> to-check
-               (some (fn [robots]
-                       (when (->> robots
-                                  (map maze)
-                                  (every? #{:shelter}))
-                         iter))))
-          (let [nxt (->> to-check
-                         (mapcat step)
-                         (remove seen?)
-                         set)]
-            (recur nxt
-                   (reduce conj seen? to-check)
-                   (inc iter)))))))
+    (loop [to-check [[robots 0]]
+           seen? #{}]
+      (if (empty? to-check)
+        :error
+        (let [[[robots cost] & to-check] to-check]
+          (Thread/sleep 100)
+          (if (every? (fn [r] (= :shelter (maze r))) robots)
+            cost
+            (let [after-step (->> (step robots)
+                                  (remove seen?)
+                                  (map (fn [r] [r (inc cost)])))]
+              (recur (->> (concat after-step to-check)
+                          (sort-by second))
+                     (conj seen? robots)))))))))
 
 (defn part1
   [input]
@@ -99,10 +97,11 @@
   [input]
   (->> input
        (map sort-broadcast)
-       (reduce * 1)))
+       (take 1)
+       #_(reduce * 1)))
 
 (lib/check
   #_#_[part1 sample] 48384
   #_#_[part1 puzzle] 38725779456
   [part2 sample] (* 21 16 34)
-  [part2 puzzle] 0)
+  #_#_[part2 puzzle] 0)
