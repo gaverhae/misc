@@ -29,7 +29,11 @@
                  :robots (->> m
                               (filter (fn [[p c]] (= c :robot)))
                               (map key)
-                              set)})))))
+                              sort)
+                 :shelters (->> m
+                                (filter (fn [[p c]] (= c :shelter)))
+                                (map key)
+                                sort)})))))
 
 (defn sort-one-map
   [{:keys [robots maze]}]
@@ -39,7 +43,6 @@
                               (filter (fn [[p c]] (contains? #{:path :shelter} c)))
                               (map first)))
         M Long/MAX_VALUE]
-
     (->> robots
          (map (fn [r]
                 (loop [to-check [[r 0]]
@@ -60,31 +63,22 @@
                                        shortest-to nxt))))))))))
 
 (defn sort-broadcast
-  [{:keys [robots maze]}]
-  (let [step (fn [robots]
+  [{:keys [robots maze shelters]}]
+  (let [step (fn [[robots cost]]
                (->> [[1 0] [-1 0] [0 1] [0 -1]]
                     (map (fn [[dy dx]]
-                           (->> robots
+                           [(->> robots
                                 (map (fn [[y x]]
                                        (let [target [(+ dy y) (+ dx x)]]
                                          (if (contains? #{:path :shelter} (maze target))
                                            target
-                                           [y x])))))))))]
-
-    (loop [to-check [[robots 0]]
-           seen? #{}]
-      (if (empty? to-check)
-        :error
-        (let [[[robots cost] & to-check] to-check]
-          (Thread/sleep 100)
-          (if (every? (fn [r] (= :shelter (maze r))) robots)
-            cost
-            (let [after-step (->> (step robots)
-                                  (remove seen?)
-                                  (map (fn [r] [r (inc cost)])))]
-              (recur (->> (concat after-step to-check)
-                          (sort-by second))
-                     (conj seen? robots)))))))))
+                                           [y x])))))
+                            (inc cost)]))))]
+    (lib/a-star-search
+      robots
+      (fn [r] (= r shelters))
+      step
+      (fn [r] (apply max (map (fn [[ry rx] [sy sx]] (+ (- sy ry) (- sx rx))) r shelters))))))
 
 (defn part1
   [input]
@@ -97,8 +91,7 @@
   [input]
   (->> input
        (map sort-broadcast)
-       (take 1)
-       #_(reduce * 1)))
+       (reduce * 1)))
 
 (lib/check
   #_#_[part1 sample] 48384
