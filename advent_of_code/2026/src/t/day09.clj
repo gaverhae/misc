@@ -121,7 +121,6 @@
             (loop [to-check [[[[[0 0] :right]] (->> (dissoc board [0 0])
                                                         (remove (fn [[p c]] (= #{"#"} c)))
                                                         (into {}))]]
-                   seen? #{}
                    i 0]
               (if (empty? to-check)
                 :error
@@ -156,11 +155,9 @@
                                                             ["|" :down] :down
                                                             ["J" :down] :left
                                                             ["L" :down] :right)]))
-                                          #_(remove seen?)
                                           (map (fn [p]
                                                  [(conj path p) (dissoc board new-pos)])))
                                      to-check)
-                             (conj seen? [[y x] dir])
                              (inc i)))))))
             (recur new-board)))))))
 
