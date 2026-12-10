@@ -144,7 +144,38 @@
 
 (defn reduce-network
   [board]
-  board)
+  (loop [to-process (keys board)
+         processed board]
+    (if (empty? to-process)
+      (->> processed
+           (remove (fn [[_ x]] (empty? x)))
+           (into {}))
+      (let [[[y1 x1] & to-process] to-process
+            j (board [y1 x1])]
+        (if (= 1 (count j))
+          (let [[[y2 x2] [y3 x3]] (first j)]
+            (recur to-process
+                   (-> processed
+                       (dissoc [y1 x1])
+                       (update [y2 x2] (fn [j]
+                                         (->> j
+                                              (map (fn [cnx]
+                                                     (->> cnx
+                                                          (mapv (fn [p]
+                                                                  (if (= p [y1 x1])
+                                                                    [y3 x3]
+                                                                    p))))))
+                                              set)))
+                       (update [y3 x3] (fn [j]
+                                         (->> j
+                                              (map (fn [cnx]
+                                                     (->> cnx
+                                                          (mapv (fn [p]
+                                                                  (if (= p [y1 x1])
+                                                                    [y2 x2]
+                                                                    p))))))
+                                              set))))))
+          (recur to-process processed))))))
 
 #_(loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
                                             (remove (fn [[p c]] (= #{"#"} c)))
