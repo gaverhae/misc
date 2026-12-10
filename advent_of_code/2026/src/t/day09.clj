@@ -75,7 +75,6 @@
                                         (empty? (set/intersection v open-dir?)) :closed
                                         :else :unknown))]
     (loop [board board]
-      #_(prn [:board (sort board)])
       (if (->> board (every? (fn [[_ c]] (= 1 (count c)))))
         (->> board
              (map (fn [[p c]] [p (first c)]))
@@ -87,16 +86,7 @@
                                          left (status? (get board [y (dec x)] #{"#"}) open-right?)
                                          right (status? (get board [y (inc x)] #{"#"}) open-left?)
                                          up (status? (get board [(dec y) x] #{"#"}) open-down?)
-                                         down (status? (get board [(inc y) x] #{"#"}) open-up?)]
-                                   :when (do
-                                           (when (= [y x] [2 9])
-                                             (prn [e left right up down (get board [y (inc x)] #{"#"})
-                                                   (set/subset? #{"#"} open-left?)
-                                                   (empty? (set/intersection #{"#"} open-left?))
-                                                   (set/intersection #{"#"} open-left?)
-                                                   ]))
-                                           true)
-                                   ]
+                                         down (status? (get board [(inc y) x] #{"#"}) open-up?)]]
                                [p (if (= 1 (count e))
                                     e
                                     (let [e (match [left up right down]
@@ -131,8 +121,7 @@
                                       e))])
                              (into {}))]
           (if (= board new-board)
-            board
-            #_(loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
+            (loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
                                                         (remove (fn [[p c]] (= #{"#"} c)))
                                                         (into {}))]]
                    i 0]
@@ -188,12 +177,10 @@
 (defn part2
   [input]
   (->> (close-loop input)
-       sort
-       (prn)
-       #_(map (fn [[[y x] c]]
+       (map (fn [[[y x] c]]
               (let [v ({"|" 2, "-" 3, "F" 5, "7" 7, "L" 11, "J" 13} c)]
                 (* v (+ 1 y (* 1000 x))))))
-       #_(reduce + 0)))
+       (reduce + 0)))
 
 (lib/check
   #_#_[part1 sample] 290521
