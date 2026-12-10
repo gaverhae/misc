@@ -75,7 +75,7 @@
                                         (empty? (set/intersection v open-dir?)) :closed
                                         :else :unknown))]
     (loop [board board]
-      (prn [:board (sort board)])
+      #_(prn [:board (sort board)])
       (if (->> board (every? (fn [[_ c]] (= 1 (count c)))))
         (->> board
              (map (fn [[p c]] [p (first c)]))
@@ -120,11 +120,13 @@
           (if (= board new-board)
             (loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
                                                         (remove (fn [[p c]] (= #{"#"} c)))
-                                                        (into {}))]]]
+                                                        (into {}))]]
+                   i 0]
               (if (empty? to-check)
                 :error
                 (let [[[path board] & to-check] to-check]
-                  (prn [:path path :board (sort board)])
+                  (when (zero? (rem i 100000))
+                    (prn [(str (java.time.Instant/now)):path (count path) :board (count board) :to-check (->> to-check (map second) (map count) frequencies)]))
                   (let [[[y x] c dir] (peek path)
                         new-pos (case dir
                                   :left [y (dec x)]
@@ -155,7 +157,8 @@
                                                       ["L" :down] :right)]))
                                   (map (fn [p]
                                          [(conj path p) (dissoc board new-pos)]))
-                                  (concat to-check))))))))
+                                  (concat to-check))
+                             (inc i)))))))
             (recur new-board)))))))
 
 (defn part1
@@ -201,7 +204,7 @@
           "||||..---7"
           "LJLJL----J"]] 1853455
   #_#_[part1 puzzle] 7972978718
-  [part2 sample] 662985
+  #_#_[part2 sample] 662985
   #_#_[part2 [".........."
           ".|.F..|..."
           "..|....-.."
@@ -212,4 +215,4 @@
           "|........."
           "..||..-.-."
           ".........."]] 2663193
-  #_#_[part2 puzzle] 0)
+  [part2 puzzle] 0)
