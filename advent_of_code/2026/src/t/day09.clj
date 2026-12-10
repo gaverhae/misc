@@ -126,7 +126,7 @@
               (if (empty? to-check)
                 :error
                 (let [[[path board] & to-check] to-check]
-                  (when (zero? (rem i 10000000))
+                  (when (zero? (rem i 1000000))
                     (prn [:path (count path) :board (count board) :to-check (->> to-check (map second) (map count) frequencies sort)]))
                   (let [[[y x] dir] (peek path)
                         new-pos (case dir
@@ -218,4 +218,4 @@
           "|........."
           "..||..-.-."
           ".........."]] 2663193
-  #_#_[part2 puzzle] 0)
+  [part2 puzzle] 0)
