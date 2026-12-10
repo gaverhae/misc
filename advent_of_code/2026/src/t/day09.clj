@@ -118,17 +118,14 @@
                                       [_ _ _ _] e))])
                              (into {}))]
           (if (= board new-board)
-            (loop [to-check [[[[[0 0] :right]] (->> (dissoc board [0 0])
+            (loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
                                                         (remove (fn [[p c]] (= #{"#"} c)))
-                                                        (into {}))]]
-                   longest {}
-                   i 0]
+                                                        (into {}))]]]
               (if (empty? to-check)
                 :error
                 (let [[[path board] & to-check] to-check]
-                  (when (zero? (rem i 1000000))
-                    (prn [:path (count path) :board (count board) :to-check (->> to-check (map second) (map count) frequencies sort)]))
-                  (let [[[y x] dir] (peek path)
+                  (prn [:path path :board (sort board)])
+                  (let [[[y x] c dir] (peek path)
                         new-pos (case dir
                                   :left [y (dec x)]
                                   :right [y (inc x)]
@@ -136,32 +133,29 @@
                                   :down [(inc y) x])]
                     (if (and (= [0 0] new-pos) (empty? board))
                       path
-                      (recur (concat (->> (get board new-pos)
-                                          (filter (case dir
-                                                    :left #{"L" "F" "-"}
-                                                    :right #{"7" "-" "J"}
-                                                    :up #{"|" "7" "F"}
-                                                    :down #{"|" "J" "L"}))
-                                          (map (fn [c]
-                                                 [new-pos (case [c dir]
-                                                            ["L" :left] :up
-                                                            ["F" :left] :down
-                                                            ["-" :left] :left
-                                                            ["-" :right] :right
-                                                            ["7" :right] :down
-                                                            ["J" :right] :up
-                                                            ["|" :up] :up
-                                                            ["7" :up] :left
-                                                            ["F" :up] :right
-                                                            ["|" :down] :down
-                                                            ["J" :down] :left
-                                                            ["L" :down] :right)]))
-                                          (remove (fn [p] (< (count path) (longest p 0))))
-                                          (map (fn [p]
-                                                 [(conj path p) (dissoc board new-pos)])))
-                                     to-check)
-                             (update longest [[y x] dir] (fnil max 0) (count path))
-                             (inc i)))))))
+                      (recur (->> (get board new-pos)
+                                  (filter (case dir
+                                            :left #{"L" "F" "-"}
+                                            :right #{"7" "-" "J"}
+                                            :up #{"|" "7" "F"}
+                                            :down #{"|" "J" "L"}))
+                                  (map (fn [c]
+                                         [new-pos c (case [c dir]
+                                                      ["L" :left] :up
+                                                      ["F" :left] :down
+                                                      ["-" :left] :left
+                                                      ["-" :right] :right
+                                                      ["7" :right] :down
+                                                      ["J" :right] :up
+                                                      ["|" :up] :up
+                                                      ["7" :up] :left
+                                                      ["F" :up] :right
+                                                      ["|" :down] :down
+                                                      ["J" :down] :left
+                                                      ["L" :down] :right)]))
+                                  (map (fn [p]
+                                         [(conj path p) (dissoc board new-pos)]))
+                                  (concat to-check))))))))
             (recur new-board)))))))
 
 (defn part1
@@ -176,10 +170,10 @@
 (defn part2
   [input]
   (->> (close-loop input)
-       #_(map (fn [[[y x] c]]
+       (map (fn [[[y x] c]]
               (let [v ({"|" 2, "-" 3, "F" 5, "7" 7, "L" 11, "J" 13} c)]
                 (* v (+ 1 y (* 1000 x))))))
-       #_(reduce + 0)))
+       (reduce + 0)))
 
 (lib/check
   #_#_[part1 sample] 290521
@@ -208,7 +202,7 @@
           "LJLJL----J"]] 1853455
   #_#_[part1 puzzle] 7972978718
   [part2 sample] 662985
-  [part2 [".........."
+  #_#_[part2 [".........."
           ".|.F..|..."
           "..|....-.."
           "...L.F-..J"
@@ -218,4 +212,4 @@
           "|........."
           "..||..-.-."
           ".........."]] 2663193
-  [part2 puzzle] 0)
+  #_#_[part2 puzzle] 0)
