@@ -85,7 +85,7 @@
                          (remove seen?)
                          set)]
             (recur nxt
-                   (reduce conj seen? nxt)
+                   (reduce conj seen? to-check)
                    (inc iter)))))))
 
 (defn part1
