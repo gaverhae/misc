@@ -161,8 +161,7 @@
                                                       ["L" :down] :right)]))
                                   (map (fn [p]
                                          [(conj path p) (dissoc board new-pos)]))
-                                  (concat to-check)
-                                  doall)
+                                  (reduce (fn [acc el] (cons el acc)) to-check))
                              (inc i)))))))
             (recur new-board)))))))
 
