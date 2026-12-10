@@ -61,7 +61,7 @@
           (recur new-board))))))
 
 (defn close-loop
-  [board h w]
+  [{:keys [board h w]}]
   (let [board (->> board
                    (map (fn [[p c]] [p (if (= "." c)
                                          #{"-" "L" "J" "F" "7" "|"}
@@ -75,6 +75,7 @@
                                         (empty? (set/intersection v open-dir?)) :closed
                                         :else :unknown))]
     (loop [board board]
+      #_(prn [:board (sort board)])
       (if (->> board (every? (fn [[_ c]] (= 1 (count c)))))
         (->> board
              (map (fn [[p c]] [p (first c)]))
@@ -121,54 +122,49 @@
                                       e))])
                              (into {}))]
           (if (= board new-board)
-            board
+            (loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
+                                                        (remove (fn [[p c]] (= #{"#"} c)))
+                                                        (into {}))]]
+                   i 0]
+              (if (empty? to-check)
+                :error
+                (let [[[path board] & to-check] to-check]
+                  (when (zero? (rem i 100000))
+                    (prn [(subs (str (java.time.Instant/now)) 11 19) :path (count path) :board (count board) :to-check (->> to-check (map second) (map count) frequencies)]))
+                  (let [[[y x] c dir] (peek path)
+                        new-pos (case dir
+                                  :left [y (dec x)]
+                                  :right [y (inc x)]
+                                  :up [(dec y) x]
+                                  :down [(inc y) x])]
+                    (if (and (= [0 0] new-pos) (empty? board))
+                      path
+                      (recur (->> (get board new-pos)
+                                  (filter (case dir
+                                            :left #{"L" "F" "-"}
+                                            :right #{"7" "-" "J"}
+                                            :up #{"|" "7" "F"}
+                                            :down #{"|" "J" "L"}))
+                                  (map (fn [c]
+                                         [new-pos c (case [c dir]
+                                                      ["L" :left] :up
+                                                      ["F" :left] :down
+                                                      ["-" :left] :left
+                                                      ["-" :right] :right
+                                                      ["7" :right] :down
+                                                      ["J" :right] :up
+                                                      ["|" :up] :up
+                                                      ["7" :up] :left
+                                                      ["F" :up] :right
+                                                      ["|" :down] :down
+                                                      ["J" :down] :left
+                                                      ["L" :down] :right)]))
+                                  (map (fn [p]
+                                         [(conj path p) (dissoc board new-pos)]))
+                                  (concat to-check)
+                                  doall)
+                             (inc i)))))))
             (recur new-board)))))))
-
-(defn longest-path?
-  [board]
-  (loop [[[y x :as p] c dir] [[0 0] "F" :right]
-         board (->> board
-                    (remove (fn [[p c]] (= #{"#"} c)))
-                    (into {}))]
-    (let [new-p (case dir
-                  :left [y (dec x)]
-                  :right [y (inc x)]
-                  :up [(dec y) x]
-                  :down [(inc y) x])
-          new-c (board new-p)
-          new-dir (case [new-c dir]
-                    ["L" :left] :up
-                    ["F" :left] :down
-                    ["-" :left] :left
-                    ["-" :right] :right
-                    ["7" :right] :down
-                    ["J" :right] :up
-                    ["|" :up] :up
-                    ["7" :up] :left
-                    ["F" :up] :right
-                    ["|" :down] :down
-                    ["J" :down] :left
-                    ["L" :down] :right
-                    nil)]
-      (cond (and (= [0 0] new-p) (empty? board)) true
-            (and new-c new-dir) (recur [new-p new-c new-dir] (dissoc board p))
-            :else false))))
-
-(defn complete-loop
-  [board h w]
-  (let [board (close-loop board h w)
-        [p t :as j] (->> board
-                         sort
-                         (remove (fn [[p t]] (= 1 (count t))))
-                         first)]
-    (prn [:board (->> board (map (fn [[_ t]] (count t))) (reduce + 0))
-          :j j])
-    (if (nil? j)
-      board
-      (->> t
-           (map (fn [t] (complete-loop (assoc board p #{t}) h w)))
-           (filter longest-path?)
-           first))))
 
 (defn part1
   [input]
@@ -180,14 +176,12 @@
        (reduce + 0)))
 
 (defn part2
-  [{:keys [board h w]}]
-  (->> (close-loop board h w)
-       (map (fn [[p j]] (count j)))
-       (reduce * 1)
-       #_(map (fn [[[y x] c]]
+  [input]
+  (->> (close-loop input)
+       (map (fn [[[y x] c]]
               (let [v ({"|" 2, "-" 3, "F" 5, "7" 7, "L" 11, "J" 13} c)]
                 (* v (+ 1 y (* 1000 x))))))
-       #_(reduce + 0)))
+       (reduce + 0)))
 
 (lib/check
   #_#_[part1 sample] 290521
