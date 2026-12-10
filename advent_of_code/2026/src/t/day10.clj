@@ -59,6 +59,31 @@
                                          (update acc p (fnil min M) c))
                                        shortest-to nxt))))))))))
 
+(defn sort-broadcast
+  [{:keys [robots maze]}]
+  (let [step (fn [robots]
+               (->> [[1 0] [-1 0] [0 1] [0 -1]]
+                    (map (fn [[dy dx]]
+                           (->> robots
+                                (map (fn [[y x]]
+                                       (let [target [(+ dy y) (+ dx x)]]
+                                         (if (contains? #{:path :shelter} (maze target))
+                                           target
+                                           [y x])))))))))]
+
+    (loop [to-check [robots]
+           iter 0]
+      (or (->> to-check
+               (some (fn [robots]
+                       (when (->> robots
+                                  (map maze)
+                                  (every? #{:shelter}))
+                         iter))))
+          (recur (->> to-check
+                      (mapcat step)
+                      set)
+                 (inc iter))))))
+
 (defn part1
   [input]
   (->> input
@@ -68,10 +93,12 @@
 
 (defn part2
   [input]
-  input)
+  (->> input
+       (map sort-broadcast)
+       (reduce * 1)))
 
 (lib/check
-  [part1 sample] 48384
-  [part1 puzzle] 38725779456
-  #_#_[part2 sample] 0
+  #_#_[part1 sample] 48384
+  #_#_[part1 puzzle] 38725779456
+  [part2 sample] (* 21 16 34)
   #_#_[part2 puzzle] 0)
