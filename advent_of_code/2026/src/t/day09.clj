@@ -126,7 +126,7 @@
                 :error
                 (let [[[path board] & to-check] to-check]
                   (when (zero? (rem i 100000))
-                    (prn [(str (java.time.Instant/now)):path (count path) :board (count board) :to-check (->> to-check (map second) (map count) frequencies)]))
+                    (prn [(subs (str (java.time.Instant/now)) 11 19) :path (count path) :board (count board) :to-check (->> to-check (map second) (map count) frequencies)]))
                   (let [[[y x] c dir] (peek path)
                         new-pos (case dir
                                   :left [y (dec x)]
@@ -157,7 +157,8 @@
                                                       ["L" :down] :right)]))
                                   (map (fn [p]
                                          [(conj path p) (dissoc board new-pos)]))
-                                  (concat to-check))
+                                  (concat to-check)
+                                  doall)
                              (inc i)))))))
             (recur new-board)))))))
 
