@@ -122,51 +122,74 @@
                                       e))])
                              (into {}))]
           (if (= board new-board)
-            (loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
-                                                        (remove (fn [[p c]] (= #{"#"} c)))
-                                                        (into {}))]]
-                   i 1]
-              (if (empty? to-check)
-                :error
-                (let [[[path board] & to-check] to-check]
-                  (when (zero? (rem i 10000000))
-                    (prn [(subs (str (java.time.Instant/now)) 11 19) :path (count path) :board (count board) :to-check (format "% 8.2f"
-                                                                                                                               (/ (->> to-check (map second) (map count) (reduce + 0))
-                                                                                                                                  (count to-check)
-                                                                                                                                  1.0))]))
-                  (let [[[y x] c dir] (peek path)
-                        new-pos (case dir
-                                  :left [y (dec x)]
-                                  :right [y (inc x)]
-                                  :up [(dec y) x]
-                                  :down [(inc y) x])]
-                    (if (and (= [0 0] new-pos) (empty? board))
-                      path
-                      (recur (->> (get board new-pos)
-                                  (filter (case dir
-                                            :left #{"L" "F" "-"}
-                                            :right #{"7" "-" "J"}
-                                            :up #{"|" "7" "F"}
-                                            :down #{"|" "J" "L"}))
-                                  (map (fn [c]
-                                         [new-pos c (case [c dir]
-                                                      ["L" :left] :up
-                                                      ["F" :left] :down
-                                                      ["-" :left] :left
-                                                      ["-" :right] :right
-                                                      ["7" :right] :down
-                                                      ["J" :right] :up
-                                                      ["|" :up] :up
-                                                      ["7" :up] :left
-                                                      ["F" :up] :right
-                                                      ["|" :down] :down
-                                                      ["J" :down] :left
-                                                      ["L" :down] :right)]))
-                                  (map (fn [p]
-                                         [(conj path p) (dissoc board new-pos)]))
-                                  (reduce (fn [acc el] (cons el acc)) to-check))
-                             (inc i)))))))
+            board
             (recur new-board)))))))
+
+(defn make-numeric
+  [board]
+  (->> board
+       (map (fn [[[y x] j]]
+              [[y x] (->> j
+                          (keep (fn [c] (case c
+                                          "J" [[(dec y) x] [y (dec x)]]
+                                          "L" [[(dec y) x] [y (inc x)]]
+                                          "F" [[(inc y) x] [y (inc x)]]
+                                          "-" [[y (inc x)] [y (dec x)]]
+                                          "|" [[(inc y) x] [(dec y) x]]
+                                          "7" [[(inc y) x] [y (dec x)]]
+                                          nil)))
+                          set)]))
+       (remove (fn [[p j]] (empty? j)))
+       (into {})))
+
+(defn reduce-network
+  [board]
+  board)
+
+#_(loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
+                                            (remove (fn [[p c]] (= #{"#"} c)))
+                                            (into {}))]]
+       i 1]
+  (if (empty? to-check)
+    :error
+    (let [[[path board] & to-check] to-check]
+      (when (zero? (rem i 10000000))
+        (prn [(subs (str (java.time.Instant/now)) 11 19) :path (count path) :board (count board) :to-check (format "% 8.2f"
+                                                                                                                   (/ (->> to-check (map second) (map count) (reduce + 0))
+                                                                                                                      (count to-check)
+                                                                                                                      1.0))]))
+      (let [[[y x] c dir] (peek path)
+            new-pos (case dir
+                      :left [y (dec x)]
+                      :right [y (inc x)]
+                      :up [(dec y) x]
+                      :down [(inc y) x])]
+        (if (and (= [0 0] new-pos) (empty? board))
+          path
+          (recur (->> (get board new-pos)
+                      (filter (case dir
+                                :left #{"L" "F" "-"}
+                                :right #{"7" "-" "J"}
+                                :up #{"|" "7" "F"}
+                                :down #{"|" "J" "L"}))
+                      (map (fn [c]
+                             [new-pos c (case [c dir]
+                                          ["L" :left] :up
+                                          ["F" :left] :down
+                                          ["-" :left] :left
+                                          ["-" :right] :right
+                                          ["7" :right] :down
+                                          ["J" :right] :up
+                                          ["|" :up] :up
+                                          ["7" :up] :left
+                                          ["F" :up] :right
+                                          ["|" :down] :down
+                                          ["J" :down] :left
+                                          ["L" :down] :right)]))
+                      (map (fn [p]
+                             [(conj path p) (dissoc board new-pos)]))
+                      (reduce (fn [acc el] (cons el acc)) to-check))
+                 (inc i)))))))
 
 (defn part1
   [input]
@@ -180,10 +203,14 @@
 (defn part2
   [input]
   (->> (close-loop input)
-       (map (fn [[[y x] c]]
+       (make-numeric)
+       (reduce-network)
+       sort
+       prn
+       #_(map (fn [[[y x] c]]
               (let [v ({"|" 2, "-" 3, "F" 5, "7" 7, "L" 11, "J" 13} c)]
                 (* v (+ 1 y (* 1000 x))))))
-       (reduce + 0)))
+       #_(reduce + 0)))
 
 (lib/check
   #_#_[part1 sample] 290521
@@ -211,7 +238,7 @@
           "||||..---7"
           "LJLJL----J"]] 1853455
   #_#_[part1 puzzle] 7972978718
-  #_#_[part2 sample] 662985
+  [part2 sample] 662985
   #_#_[part2 [".........."
           ".|.F..|..."
           "..|....-.."
@@ -222,4 +249,4 @@
           "|........."
           "..||..-.-."
           ".........."]] 2663193
-  [part2 puzzle] 0)
+  #_#_[part2 puzzle] 0)
