@@ -125,12 +125,15 @@
             (loop [to-check [[[[[0 0] "F" :right]] (->> (dissoc board [0 0])
                                                         (remove (fn [[p c]] (= #{"#"} c)))
                                                         (into {}))]]
-                   i 0]
+                   i 1]
               (if (empty? to-check)
                 :error
                 (let [[[path board] & to-check] to-check]
-                  (when (zero? (rem i 100000))
-                    (prn [(subs (str (java.time.Instant/now)) 11 19) :path (count path) :board (count board) :to-check (->> to-check (map second) (map count) frequencies)]))
+                  (when (zero? (rem i 10000000))
+                    (prn [(subs (str (java.time.Instant/now)) 11 19) :path (count path) :board (count board) :to-check (format "% 8.2f"
+                                                                                                                               (/ (->> to-check (map second) (map count) (reduce + 0))
+                                                                                                                                  (count to-check)
+                                                                                                                                  1.0))]))
                   (let [[[y x] c dir] (peek path)
                         new-pos (case dir
                                   :left [y (dec x)]
@@ -209,7 +212,7 @@
           "LJLJL----J"]] 1853455
   #_#_[part1 puzzle] 7972978718
   #_#_[part2 sample] 662985
-  [part2 [".........."
+  #_#_[part2 [".........."
           ".|.F..|..."
           "..|....-.."
           "...L.F-..J"
@@ -219,4 +222,4 @@
           "|........."
           "..||..-.-."
           ".........."]] 2663193
-  #_#_[part2 puzzle] 0)
+  [part2 puzzle] 0)
