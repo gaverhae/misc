@@ -129,7 +129,8 @@
                 :error
                 (let [[[path board] & to-check] to-check]
                   (when (zero? (rem i 100000))
-                    (prn [(subs (str (java.time.Instant/now)) 11 19) :path (count path) :board (count board) :to-check (->> to-check (map second) (map count) frequencies)]))
+                    (prn [(subs (str (java.time.Instant/now)) 11 19) :path (count path) :board (count board) :to-check (->> to-check (map second) (map count) frequencies)])
+                    (prn [(count to-check) (count (set to-check)) (count (->> to-check (map first) set)) (count (->> to-check (map second) set))]))
                   (let [[[y x] c dir] (peek path)
                         new-pos (case dir
                                   :left [y (dec x)]
@@ -209,7 +210,7 @@
           "LJLJL----J"]] 1853455
   #_#_[part1 puzzle] 7972978718
   #_#_[part2 sample] 662985
-  [part2 [".........."
+  #_#_[part2 [".........."
           ".|.F..|..."
           "..|....-.."
           "...L.F-..J"
@@ -219,4 +220,4 @@
           "|........."
           "..||..-.-."
           ".........."]] 2663193
-  #_#_[part2 puzzle] 0)
+  [part2 puzzle] 0)
