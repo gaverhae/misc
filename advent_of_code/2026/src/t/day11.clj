@@ -39,12 +39,28 @@
   [ops]
   (reduce apply-op 2026 ops))
 
+(defn unapply-op
+  [acc code]
+  (match code
+    [:plus n] [(- acc n)]
+    [:minus n] [(- n acc)]
+    [:if _ [:plus n]] [(- acc n) acc]
+    [:if _ [:minus n]] [(- n acc) acc]))
+
 (defn part2
   [input]
-  input)
+  (let [candidates (reduce (fn [acc code]
+                             (->> acc
+                                  (mapcat (fn [acc] (unapply-op acc code)))
+                                  set))
+                           [2026]
+                           (reverse input))]
+    (->> candidates
+         (filter (fn [s] (= 2026 (reduce apply-op s input))))
+         count)))
 
 (lib/check
   [part1 sample] 3545
   [part1 puzzle] 1997740
-  #_#_[part2 sample] 0
+  [part2 sample] 40
   #_#_[part2 puzzle] 0)
