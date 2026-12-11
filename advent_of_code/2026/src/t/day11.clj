@@ -47,6 +47,26 @@
     [:if _ [:plus n]] [(- acc n) acc]
     [:if _ [:minus n]] [(- n acc) acc]))
 
+(defn compile-op
+  [code]
+  (eval
+    `(fn [~'acc]
+       ~(match code
+          [op n] `(~({:plus +, :minus -} op) ~n ~'acc)
+          [:if [cmp n1] [op n2]] `(if (~({:< <, :> >} cmp) ~'acc ~n1)
+                                    (~({:plus +, :minus -} op) ~n2 ~'acc)
+                                    ~'acc)))))
+
+#_(defn compile-unop
+  [code]
+  (eval
+    `(fn [~'acc]
+       ~(match code
+          [:plus n] ~[(- acc n)]
+          [:minus n] [(- n acc)]
+          [:if _ [:plus n]] [(- acc n) acc]
+          [:if _ [:minus n]] [(- n acc) acc]))))
+
 (defn part2
   [input]
   (let [candidates (reduce (fn [{:keys [candidates code-so-far]} line]
@@ -54,7 +74,7 @@
                              (let [code-so-far (cons line code-so-far)
                                    candidates (->> candidates
                                                    (mapcat (fn [out] (unapply-op out line)))
-                                                   #_(filter (fn [in] (= 2026 (reduce apply-op in code-so-far))))
+                                                   (filter (fn [in] (= 2026 (reduce apply-op in code-so-far))))
                                                    set)]
                                {:code-so-far code-so-far
                                 :candidates candidates}))
