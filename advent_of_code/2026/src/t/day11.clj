@@ -5,10 +5,20 @@
             [instaparse.core :refer [parser]]
             [t.lib :as lib :refer [->long]]))
 
+(def parse-line
+  (parser
+    "S := <'acc = '> (plus | minus) (<' '> if)?
+     plus = <'acc + '> num
+     minus = num <' - acc'>
+     num = #'-?\\d+'
+     if = <'if acc '> op <' '> num
+     <op> = '<' | '>'"))
+
 
 (defn parse
   [lines]
-  lines)
+  (->> lines
+       (map parse-line)))
 
 (defn part1
   [input]
