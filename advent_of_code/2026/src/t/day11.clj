@@ -27,16 +27,24 @@
                 #_=> [:if [(keyword cmp) (->long n2)]
                       [op (->long n1)]])))))
 
+(defn apply-op
+  [acc code]
+  (match code
+    [op n] (({:plus +, :minus -} op) n acc)
+    [:if [cmp n1] [op n2]] (if (({:< <, :> >} cmp) acc n1)
+                             (({:plus +, :minus -} op) n2 acc)
+                             acc)))
+
 (defn part1
-  [input]
-  input)
+  [ops]
+  (reduce apply-op 2026 ops))
 
 (defn part2
   [input]
   input)
 
 (lib/check
-  [part1 sample] 0
-  #_#_[part1 puzzle] 0
+  [part1 sample] 3545
+  [part1 puzzle] 1997740
   #_#_[part2 sample] 0
   #_#_[part2 puzzle] 0)
