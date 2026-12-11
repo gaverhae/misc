@@ -18,7 +18,14 @@
 (defn parse
   [lines]
   (->> lines
-       (map parse-line)))
+       (map parse-line)
+       (map (fn [v]
+              (match v
+                [:S [op [:num n1]]]
+                #_=> [op (->long n1)]
+                [:S [op [:num n1]] [:if cmp [:num n2]]]
+                #_=> [:if [(keyword cmp) (->long n2)]
+                      [op (->long n1)]])))))
 
 (defn part1
   [input]
