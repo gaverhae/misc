@@ -54,7 +54,7 @@
                              (let [code-so-far (cons line code-so-far)
                                    candidates (->> candidates
                                                    (mapcat (fn [out] (unapply-op out line)))
-                                                   (filter (fn [in] (= 2026 (reduce apply-op in code-so-far))))
+                                                   #_(filter (fn [in] (= 2026 (reduce apply-op in code-so-far))))
                                                    set)]
                                {:code-so-far code-so-far
                                 :candidates candidates}))
