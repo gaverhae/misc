@@ -49,15 +49,21 @@
 
 (defn part2
   [input]
-  (let [candidates (reduce (fn [acc code]
-                             (->> acc
-                                  (mapcat (fn [acc] (unapply-op acc code)))
-                                  set))
-                           [2026]
+  (let [candidates (reduce (fn [{:keys [candidates code-so-far]} line]
+                             (prn [:code (count code-so-far) :candidates (count candidates)])
+                             (let [code-so-far (cons line code-so-far)
+                                   candidates (->> candidates
+                                                   (mapcat (fn [out] (unapply-op out line)))
+                                                   (filter (fn [in] (= 2026 (reduce apply-op in code-so-far))))
+                                                   set)]
+                               {:code-so-far code-so-far
+                                :candidates candidates}))
+                           {:candidates [2026]
+                            :code-so-far []}
                            (reverse input))]
     (->> candidates
-         (filter (fn [s] (= 2026 (reduce apply-op s input))))
-         count)))
+         #_(filter (fn [s] (= 2026 (reduce apply-op s input))))
+         #_count)))
 
 (lib/check
   [part1 sample] 3545
