@@ -51,7 +51,7 @@
                                (cond (= out out1 out2) [in1 in2]
                                      (= out out1) [in1]
                                      (= out out2) [in2]
-                                     :else (throw (ex-info "unexpected" {:out [out out1 out2], :code code, :in [in1 in2]}))))
+                                     :else []))
     [:if [:> n1] [:minus n2]] (let [in1 (- n2 out)
                                     out1 (if (> in1 n1) (- n2 in1) in1)
                                     in2 out
@@ -59,7 +59,7 @@
                                 (cond (= out out1 out2) [in1 in2]
                                       (= out out1) [in1]
                                       (= out out2) [in2]
-                                      :else (throw (ex-info "unexpected" {:out [out out1 out2], :code code, :in [in1 in2]}))))
+                                      :else []))
     [:if [:< n1] [:plus n2]] (let [in1 (- out n2)
                                    out1 (if (< in1 n1) (+ in1 n2) in1)
                                    in2 out
@@ -67,7 +67,7 @@
                                (cond (= out out1 out2) [in1 in2]
                                      (= out out1) [in1]
                                      (= out out2) [in2]
-                                     :else (throw (ex-info "unexpected" {:out [out out1 out2], :code code, :in [in1 in2]}))))
+                                     :else []))
     [:if [:< n1] [:minus n2]] (let [in1 (- n2 out)
                                     out1 (if (< in1 n1) (- n2 in1) in1)
                                     in2 out
@@ -75,7 +75,7 @@
                                 (cond (= out out1 out2) [in1 in2]
                                       (= out out1) [in1]
                                       (= out out2) [in2]
-                                      :else (throw (ex-info "unexpected" {:out [out out1 out2], :code code, :in [in1 in2]}))))))
+                                      :else []))))
 
 (defn compile-op
   [code]
@@ -104,7 +104,7 @@
                              (let [code-so-far (cons line code-so-far)
                                    candidates (->> candidates
                                                    (mapcat (fn [out] (unapply-op out line)))
-                                                   (filter (fn [in] (= 2026 (reduce apply-op in code-so-far))))
+                                                   #_(filter (fn [in] (= 2026 (reduce apply-op in code-so-far))))
                                                    set)]
                                {:code-so-far code-so-far
                                 :candidates candidates}))
