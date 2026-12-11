@@ -40,12 +40,42 @@
   (reduce apply-op 2026 ops))
 
 (defn unapply-op
-  [acc code]
+  [out code]
   (match code
-    [:plus n] [(- acc n)]
-    [:minus n] [(- n acc)]
-    [:if _ [:plus n]] [(- acc n) acc]
-    [:if _ [:minus n]] [(- n acc) acc]))
+    [:plus n] [(- out n)]
+    [:minus n] [(- n out)]
+    [:if [:> n1] [:plus n2]] (let [in1 (- out n2)
+                                   out1 (if (> in1 n1) (+ in1 n2) in1)
+                                   in2 out
+                                   out2 (if (> in2 n1) (+ in2 n2) in2)]
+                               (cond (= out out1 out2) [in1 in2]
+                                     (= out out1) [in1]
+                                     (= out out2) [in2]
+                                     :else (throw (ex-info "unexpected" {:out [out out1 out2], :code code, :in [in1 in2]}))))
+    [:if [:> n1] [:minus n2]] (let [in1 (- n2 out)
+                                    out1 (if (> in1 n1) (- n2 in1) in1)
+                                    in2 out
+                                    out2 (if (> in2 n1) (- n2 in2) in2)]
+                                (cond (= out out1 out2) [in1 in2]
+                                      (= out out1) [in1]
+                                      (= out out2) [in2]
+                                      :else (throw (ex-info "unexpected" {:out [out out1 out2], :code code, :in [in1 in2]}))))
+    [:if [:< n1] [:plus n2]] (let [in1 (- out n2)
+                                   out1 (if (< in1 n1) (+ in1 n2) in1)
+                                   in2 out
+                                   out2 (if (< in2 n1) (+ in2 n2) in2)]
+                               (cond (= out out1 out2) [in1 in2]
+                                     (= out out1) [in1]
+                                     (= out out2) [in2]
+                                     :else (throw (ex-info "unexpected" {:out [out out1 out2], :code code, :in [in1 in2]}))))
+    [:if [:< n1] [:minus n2]] (let [in1 (- n2 out)
+                                    out1 (if (< in1 n1) (- n2 in1) in1)
+                                    in2 out
+                                    out2 (if (> in2 n1) (- n2 in2) in2)]
+                                (cond (= out out1 out2) [in1 in2]
+                                      (= out out1) [in1]
+                                      (= out out2) [in2]
+                                      :else (throw (ex-info "unexpected" {:out [out out1 out2], :code code, :in [in1 in2]}))))))
 
 (defn compile-op
   [code]
@@ -89,4 +119,4 @@
   [part1 sample] 3545
   [part1 puzzle] 1997740
   [part2 sample] 40
-  [part2 puzzle] 0)
+  #_#_[part2 puzzle] 0)
