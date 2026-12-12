@@ -21,12 +21,29 @@
        (map (fn [line]
               (match (second (p line))
                 [:is-at [:name a] [:num y] [:num x]] {a [:lit [(->long y) (->long x)]]}
-                [:is-from [:name a] [:num dy] [:num dx] [:name b]] {a [:+ [:lit [(->long dy) (->long dx)]] [b 1]]
-                                                                    b [:+ [:lit [(- (->long dy)) (- (->long dx))]] [a 1]]}
-                [:between [:name a] [:name b] [:name c]] {a [:+ [b 1/2] [c 1/2]]
-                                                          b [:- [a 2] [c 1]]
-                                                          c [:- [a 2] [b 1]]})))
+                [:is-from [:name a] [:num dy] [:num dx] [:name b]] {a [[:y (->long dy)] [:x (->long dx)] [b 1]]
+                                                                    b [[:y (- (->long dy))] [:x (- (->long dx))] [a 1]]}
+                [:between [:name a] [:name b] [:name c]] {a [[b 1/2] [c 1/2]]
+                                                          b [[a 2] [c -1]]
+                                                          c [[a 2] [b -1]]})))
        set))
+
+(defn simplify-expr
+  [expr]
+  (->> expr
+       (group-by first)
+       (map (fn [[k vs]]
+              [k (->> vs
+                      (map (fn [[k v]] v))
+                      (reduce + 0))]))
+       (remove (fn [[k v]] (zero? v)))
+       (into [])))
+
+
+
+(simplify-expr
+  [[:y 1] [:x 0] ["a" 4] ["b" 18] ["a" -1] [:y 0] [:x -4] ["c" 0]])
+[[:y 1] [:x -4] ["a" 3] ["b" 18]]
 
 (defn simplify-step
   [expression]
