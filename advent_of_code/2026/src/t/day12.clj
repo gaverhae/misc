@@ -47,7 +47,7 @@
                (dec rec)
                pos-in-room)))))
 
-#_(defn part1
+(defn part1
   [{:keys [rooms size]} rec]
   (let [total-size (reduce * size (repeat rec size))
         expand (expand rooms size)
@@ -124,7 +124,7 @@
                    (update acc entry (fnil conj #{}) exit))
                  {}))))
 
-(defn part1
+#_(defn part1
   [{:keys [rooms size]}]
   (assert (->> (vals rooms) (map :mundane) (every? (only-four-entries size))))
   (let [rooms-0 (->> rooms
@@ -169,7 +169,7 @@
     :TODO
     (prn [:T (sort (get rooms-1 "T"))])
     #_rooms-1
-    rooms-3
+    rooms-2
     #_(->> rooms-2 (map (fn [[letter t]] [letter (keys t)])))))
 
 
@@ -180,7 +180,13 @@
   input)
 
 (lib/check
-  [part1 sample] 40
+  [part1 sample 1] 40
+  [part1 sample 2] 222
+  [part1 sample 3] 1168
+  [part1 sample 4] 6006
+  [part1 sample 5] 30520
+  [part1 sample 6] 154062
+  [part1 sample 7] 774688
   #_#_[part1 sample 7] 19472200
   #_#_[part1 puzzle 1] 0
   #_#_[part2 sample] 0
