@@ -21,76 +21,30 @@
        (map (fn [line]
               (match (second (p line))
                 [:is-at [:name a] [:num y] [:num x]] {a [:lit [(->long y) (->long x)]]}
-                [:is-from [:name a] [:num dy] [:num dx] [:name b]] {a [[:y (->long dy)] [:x (->long dx)] [b 1]]
-                                                                    b [[:y (- (->long dy))] [:x (- (->long dx))] [a 1]]}
-                [:between [:name a] [:name b] [:name c]] {a [[b 1/2] [c 1/2]]
-                                                          b [[a 2] [c -1]]
-                                                          c [[a 2] [b -1]]})))
+                [:is-from [:name a] [:num dy] [:num dx] [:name b]] {a {:y (->long dy)
+                                                                       :x (->long dx)
+                                                                       b 1}
+                                                                    b {:y (- (->long dy))
+                                                                       :x (- (->long dx))
+                                                                       a 1}}
+                [:between [:name a] [:name b] [:name c]] {a {b 1/2, c 1/2}
+                                                          b {a 2, c -1}
+                                                          c {a 2, b -1}})))
        set))
 
-(defn simplify-expr
+(defn simplify
   [expr]
   (->> expr
-       (group-by first)
-       (map (fn [[k vs]]
-              [k (->> vs
-                      (map (fn [[k v]] v))
-                      (reduce + 0))]))
-       (remove (fn [[k v]] (zero? v)))
-       (into [])))
-
-
-
-(simplify-expr
-  [[:y 1] [:x 0] ["a" 4] ["b" 18] ["a" -1] [:y 0] [:x -4] ["c" 0]])
-[[:y 1] [:x -4] ["a" 3] ["b" 18]]
-
-(defn simplify-step
-  [expression]
-  (->> expression
-       (postwalk
-         (fn [form]
-           (match [form]
-             [[:- [:- a]]] a
-             [[:- a b]] [:+ a [:- b]]
-             [[:- [:lit [y x]]]] [:lit [(- y) (- x)]]
-             [[:+ [:lit [0 0]] a]] a
-             [[:+ [:lit [y1 x1]] [:lit [y2 x2]]]] [:lit [(+ y1 y2) (+ x1 x2)]]
-
-             [[:+ a [:lit b]]] [:+ [:lit b] a]
-             [[:+ [:lit a] [:+ [:lit b] c]]] [:+ [:+ [:lit a] [:lit b]] c]
-             [[:+ [:+ [:lit a] b] [:lit c]]] [:+ [:+ [:lit a] [:lit c]] b]
-             [[:+ [:+ [:lit a] b] [:+ [:lit c] d]]] [:+ [:+ [:lit a] [:lit c]] [:+ b d]]
-             [[:- [:+ a b]]] [:+ [:- a] [:- b]]
-
-             [[:div [:+ a b]]] [:+ [:div a] [:div b]]
-             [[:mult [:+ a b]]] [:+ [:mult a] [:mult b]]
-             [[:div [:mult a]]] a
-             [[:mult [:div a]]] a
-             [[:div [:lit [y x]]]] [:lit [(/ y 2) (/ x 2)]]
-             [[:mult [:lit [y x]]]] [:lit [(* y 2) (* x 2)]]
-
-             [[:mult [:- a]]] [:- [:mult a]]
-             [[:div [:- a]]] [:- [:div a]]
-
-             [_] form)))))
-
-(defn simplify-expr
-  [expr]
-  (loop [expr expr]
-    (let [new-expr (simplify-step expr)]
-      (if (= new-expr expr)
-        expr
-        (recur new-expr)))))
+       (keep (fn [[k v]] (when (not (zero? v)) [k v])))
+       (into {})))
 
 (defn replace-in
-  [expression reference replacement]
-  (->> expression
-       (postwalk
-         (fn [form]
-           (if (= form [:ref reference])
-             replacement
-             form)))))
+  [expr reference replacement]
+  (let [coeff (get expt reference 0)]
+    (reduce (fn [acc [k v]]
+              (update acc k (fn [old] (+ (or old 0) (* coeff v)))))
+            (dissoc expr reference)
+            replacement)))
 
 (def mt-q clojure.lang.PersistentQueue/EMPTY)
 
