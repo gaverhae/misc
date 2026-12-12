@@ -69,8 +69,10 @@
        (into {})))
 
 (defn close-loop
-  [board h w]
-  (let [open-left? #{"7" "J" "-"}
+  [board]
+  (let [h (->> board (map key) (map first) (apply max) inc)
+        w (->> board (map key) (map second) (apply max) inc)
+        open-left? #{"7" "J" "-"}
         open-down? #{"7" "F" "|"}
         open-up? #{"J" "L" "|"}
         open-right? #{"F" "L" "-"}
@@ -80,9 +82,7 @@
     (loop [board board]
       #_(prn [:board (sort board)])
       (if (->> board (every? (fn [[_ c]] (= 1 (count c)))))
-        (->> board
-             (map (fn [[p c]] [p (first c)]))
-             (into {}))
+        board
         (let [new-board (->> (for [y (range h)
                                    x (range w)
                                    :let [p [y x]
@@ -234,25 +234,47 @@
                 (* v (+ 1 y (* 1000 x))))))
        (reduce + 0)))
 
-(defn remove-one-choice
-  [graph h w]
-  (prn [:before (sort graph)])
-  (let [g (assoc graph [4 1] #{"-"})]
-    (prn [:updated (sort g)])
-    (prn [:after (sort (close-loop g h w))])
-    graph))
+(defn single-loop?
+  [graph]
+  (let [g (->> (make-numeric graph)
+               (remove (fn [[p s]] (= s #{"#"})))
+               (into {}))]
+    (loop [l #{[0 0]}]
+      (if (= (count l) (count g))
+        true
+        (let [new-l (->> l (mapcat g) (apply concat) (concat l) set)]
+          (prn [:loop? (count new-l) (count g) (= new-l l)])
+          (if (= new-l l)
+            false
+            (recur new-l)))))))
+
+(defn complete-single-loop
+  [graph]
+  (let [choice (->> graph
+                    (some (fn [[p cs]] (when (> (count cs) 1) [p cs]))))]
+    #_(prn [:graph (sort graph)])
+    (prn [:choice choice])
+    (cond (and (nil? choice) (single-loop? graph)) graph
+          (nil? choice) nil
+          :else
+          (let [[p opts] choice]
+            (->> opts
+                 (some (fn [opt]
+                         (-> graph
+                             (assoc p #{opt})
+                             close-loop
+                             complete-single-loop))))))))
 
 (defn part2
   [{:keys [board h w]}]
-  (-> (close-loop (encode board) h w)
-       (remove-one-choice h w)
-       #_(make-numeric)
-       sort
-       prn
-       #_(map (fn [[[y x] c]]
-              (let [v ({"|" 2, "-" 3, "F" 5, "7" 7, "L" 11, "J" 13} c)]
+  (->> (close-loop (encode board))
+       (complete-single-loop)
+       (remove (fn [[[y x] c]] (= c #{"#"})))
+       (map (fn [[[y x] c]]
+              (let [c (first c)
+                    v ({"|" 2, "-" 3, "F" 5, "7" 7, "L" 11, "J" 13} c)]
                 (* v (+ 1 y (* 1000 x))))))
-       #_(reduce + 0)))
+       (reduce + 0)))
 
 (lib/check
   #_#_[part1 sample] 290521
