@@ -205,6 +205,4 @@
   [part1 sample 7] 774688
   [part1 sample 8] 3886566
   [part1 sample 9] 19472200
-  #_#_[part1 puzzle 1] 0
-  #_#_[part2 sample] 0
-  #_#_[part2 puzzle] 0)
+  [part1 puzzle 9] 924438877889258)
