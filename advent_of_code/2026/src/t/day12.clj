@@ -86,7 +86,6 @@
 
 (defn shortest-path
   [room entry exit]
-  (prn [:ploup])
   (loop [to-check [[0 entry]]
          seen? #{entry}]
     (if (empty? to-check)
@@ -105,14 +104,15 @@
 (defn shortest-paths
   [room]
   (let [max-p (->> room (map (fn [[[y x] _]] (max y x))) (apply max) inc)]
+    (prn [:room room])
     (->> (for [entry-y (range max-p)
                entry-x (range max-p)
-               :when (= "." (get room [entry-y entry-x]))
                :let [entry [entry-y entry-x]]
+               :when (seq (get room entry))
                exit-y (range max-p)
                exit-x (range max-p)
-               :when (= "." (get room [exit-y exit-x]))
                :let [exit [exit-y exit-x]]
+               :when (seq (get room exit))
                :when (not= entry exit)
                :let [cost (shortest-path room entry exit)]
                :when (not= :error cost)]
