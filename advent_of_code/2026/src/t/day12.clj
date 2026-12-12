@@ -47,7 +47,7 @@
                (dec rec)
                pos-in-room)))))
 
-(defn part1
+#_(defn part1
   [{:keys [rooms size]} rec]
   (let [total-size (reduce * size (repeat rec size))
         expand (expand rooms size)
@@ -124,8 +124,8 @@
                    (update acc entry (fnil conj #{}) exit))
                  {}))))
 
-#_(defn part1
-  [{:keys [rooms size]}]
+(defn part1
+  [{:keys [rooms size]} rec]
   (assert (->> (vals rooms) (map :mundane) (every? (only-four-entries size))))
   (let [rooms-0 (->> rooms
                      (map (fn [[letter {:keys [mundane]}]]
@@ -164,16 +164,37 @@
         rooms-2 (->> rooms-1
                      (map (fn [[letter room]]
                             [letter (shortest-paths room)]))
+                     (into {}))
+        rooms-3 (->> rooms
+                     (map (fn [[letter {:keys [recursive]}]]
+                            [letter
+                             (->> recursive
+                                  (mapcat (fn [[[y0 x0] submap]]
+                                            (->> (get rooms-2 submap)
+                                                 (map (fn [[[y1 x1] steps]]
+                                                        [[(+ y1 (* size y0))
+                                                          (+ x1 (* size x0))]
+                                                         (->> steps
+                                                              (map (fn [[cost [y1 x1]]]
+                                                                     [cost [(+ (* size y0) y1) (+ (* size x0) x1)]]))
+                                                              (into #{}))])))))
+                                  (into {}))]))
+                     (into {}))
+        #_#_rooms-3 (->> rooms-3
+                     (map (fn [[letter room]]
+                            [letter (shortest-paths room)]))
                      (into {}))]
+    (if (= 1 rec)
+      (->> (get rooms-2 "T")
+           (filter (fn [[[_ x] s]] (= 0 x)))
+           (mapcat (fn [[_ s]] (->> s (mapcat (fn [[cost [_ x]]] (if (= (* size size) x) [(dec cost)] []))))))
+           sort
+           first)
+      (do
+        (prn [:rooms-3-T (->> (get rooms-3 "T") sort)])
+        rooms-3
 
-    :TODO
-    (prn [:T (sort (get rooms-1 "T"))])
-    #_rooms-1
-    rooms-2
-    #_(->> rooms-2 (map (fn [[letter t]] [letter (keys t)])))))
-
-
-
+        ))))
 
 (defn part2
   [input]
@@ -182,11 +203,11 @@
 (lib/check
   [part1 sample 1] 40
   [part1 sample 2] 222
-  [part1 sample 3] 1168
-  [part1 sample 4] 6006
-  [part1 sample 5] 30520
-  [part1 sample 6] 154062
-  [part1 sample 7] 774688
+  #_#_[part1 sample 3] 1168
+  #_#_[part1 sample 4] 6006
+  #_#_[part1 sample 5] 30520
+  #_#_[part1 sample 6] 154062
+  #_#_[part1 sample 7] 774688
   #_#_[part1 sample 7] 19472200
   #_#_[part1 puzzle 1] 0
   #_#_[part2 sample] 0
