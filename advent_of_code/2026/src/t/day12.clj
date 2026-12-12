@@ -27,18 +27,34 @@
                                                     (map-indexed (fn [x c]
                                                                    [[y x] (str c)])))))
                                 (apply concat)
-                                (into {}))}])))))
+                                (into {}))}])))
+       (into {})))
+
+(defn expand
+  [schematic positions]
+  (loop [pos positions
+         m "T"]
+    (if (empty? pos)
+      :error
+      (let [[p & pos] pos]
+        (if (empty? pos)
+          (get-in schematic [m :mundane p])
+          (recur pos (get-in schematic [m :recursive p])))))))
 
 (defn part1
-  [input]
-  input)
+  [schem rec-level]
+  (loop [to-check [(repeat rec-level [0 0])]]
+    (let [[tc & to-check] to-check]
+      (println (expand schem tc)))))
+
 
 (defn part2
   [input]
   input)
 
 (lib/check
-  [part1 sample] 0
+  [part1 sample 1] 40
+  #_#_[part1 sample 8] 19472200
   #_#_[part1 puzzle] 0
   #_#_[part2 sample] 0
   #_#_[part2 puzzle] 0)
