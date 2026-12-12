@@ -118,53 +118,63 @@
                    (update acc entry (fnil conj #{}) exit))
                  {}))))
 
+(defn prepare-0
+  [rooms]
+  (->> rooms
+       (map (fn [[letter {:keys [mundane]}]]
+              [letter
+               (->> mundane
+                    (filter (fn [[[y x] c]] (= c ".")))
+                    (map (fn [[[y x] c]]
+                           [[y x] (->> [[1 0] [0 1] [-1 0] [0 -1]]
+                                       (map (fn [[dy dx]]
+                                              [(+ y dy) (+ x dx)]))
+                                       (filter (fn [p] (= (get mundane p) ".")))
+                                       (map (fn [p] [1 p])))]))
+                    (into {}))]))
+       (into {})))
+
+(defn simplify-rooms
+  [rooms]
+  (->> rooms
+       (map (fn [[letter room]]
+              [letter (shortest-paths room)]))
+       (into {})))
+
+(defn expand-rooms
+  [schema rooms size]
+  (->> schema
+       (map (fn [[letter {:keys [recursive]}]]
+              [letter
+               (->> recursive
+                    (mapcat (fn [[[y0 x0] submap]]
+                              (->> (get rooms submap)
+                                   (map (fn [[[y1 x1] steps]]
+                                          [[(+ y1 (* size y0))
+                                            (+ x1 (* size x0))]
+                                           (->> steps
+                                                (map (fn [[cost [y1 x1]]]
+                                                       [(cond-> cost
+                                                          (or (and (= 0 y1) (not= 0 y0))
+                                                              (and (= (dec size) y1) (not= (dec size) y0))
+                                                              (and (= 0 x1) (not= 0 x0))
+                                                              (and (= (dec size) x1) (not= (dec size) x0))) inc)
+                                                        [(cond-> (+ (* size y0) y1)
+                                                           (and (= 0 y1) (not= 0 y0)) dec
+                                                           (and (= (dec size) y1) (not= (dec size) y0)) inc)
+                                                         (cond->(+ (* size x0) x1)
+                                                           (and (= 0 x1) (not= 0 x0)) dec
+                                                           (and (= (dec size) x1) (not= (dec size) x0)) inc)]]))
+                                                (into #{}))])))))
+                    (into {}))]))
+       (into {})))
+
 (defn part1
   [{:keys [rooms size]} rec]
   (assert (->> (vals rooms) (map :mundane) (every? (only-four-entries size))))
-  (let [rooms-0 (->> rooms
-                     (map (fn [[letter {:keys [mundane]}]]
-                            [letter
-                             (->> mundane
-                                  (filter (fn [[[y x] c]] (= c ".")))
-                                  (map (fn [[[y x] c]]
-                                         [[y x] (->> [[1 0] [0 1] [-1 0] [0 -1]]
-                                                     (map (fn [[dy dx]]
-                                                            [(+ y dy) (+ x dx)]))
-                                                     (filter (fn [p] (= (get mundane p) ".")))
-                                                     (map (fn [p] [1 p])))]))
-                                  (into {}))]))
-                     (into {}))
-        _ (prn [:room-0-pre (sort (get rooms-0 "T"))])
-        rooms-0 (->> rooms-0
-                     (map (fn [[letter room]]
-                            [letter (shortest-paths room)]))
-                     (into {}))
-        _ (prn [:room-0-post (sort (get rooms-0 "T"))])
-        rooms-1 (->> rooms
-                     (map (fn [[letter {:keys [recursive]}]]
-                            [letter
-                             (->> recursive
-                                  (mapcat (fn [[[y0 x0] submap]]
-                                            (->> (get rooms-0 submap)
-                                                 (map (fn [[[y1 x1] steps]]
-                                                        [[(+ y1 (* size y0))
-                                                          (+ x1 (* size x0))]
-                                                         (->> steps
-                                                              (map (fn [[cost [y1 x1]]]
-                                                                     [(cond-> cost
-                                                                        (or (and (= 0 y1) (not= 0 y0))
-                                                                            (and (= (dec size) y1) (not= (dec size) y0))
-                                                                            (and (= 0 x1) (not= 0 x0))
-                                                                            (and (= (dec size) x1) (not= (dec size) x0))) inc)
-                                                                      [(cond-> (+ (* size y0) y1)
-                                                                         (and (= 0 y1) (not= 0 y0)) dec
-                                                                         (and (= (dec size) y1) (not= (dec size) y0)) inc)
-                                                                       (cond->(+ (* size x0) x1)
-                                                                         (and (= 0 x1) (not= 0 x0)) dec
-                                                                         (and (= (dec size) x1) (not= (dec size) x0)) inc)]]))
-                                                              (into #{}))])))))
-                                  (into {}))]))
-                     (into {}))
+  (let [rooms-0 (prepare-0 rooms)
+        rooms-0 (simplify-rooms rooms-0)
+        rooms-1 (expand-rooms rooms rooms-0 size)
         rooms-1 (->> rooms-1
                      (map (fn [[letter room]]
                             [letter (shortest-paths room)]))
