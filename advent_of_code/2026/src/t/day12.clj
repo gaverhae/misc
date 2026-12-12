@@ -7,7 +7,27 @@
 
 (defn parse
   [lines]
-  lines)
+  (->> lines
+       (partition-by #{""})
+       (partition-by #{["" ""]})
+       (remove #{[["" ""]]})
+       (map (fn [[[room] _ rec _ m]]
+              (let [[_ room] (re-matches #"Room \"(.)\":" room)]
+                [room
+                 {:recursive (->> rec
+                                  (map-indexed (fn [y line]
+                                                 (->> line
+                                                      (map-indexed (fn [x c]
+                                                                     [[y x] (str c)])))))
+                                  (apply concat)
+                                  (into {}))
+                  :mundane (->> m
+                                (map-indexed (fn [y line]
+                                               (->> line
+                                                    (map-indexed (fn [x c]
+                                                                   [[y x] (str c)])))))
+                                (apply concat)
+                                (into {}))}])))))
 
 (defn part1
   [input]
