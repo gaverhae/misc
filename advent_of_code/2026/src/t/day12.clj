@@ -32,24 +32,27 @@
    :size (->> lines rest rest first count)})
 
 (defn expand
-  [rooms size room rec pos]
-  (loop [room room
-         [y x] pos
-         rec rec]
+  [rooms ^long size]
+  (fn [room rec [y x]]
     (if (= rec 0)
       (get-in rooms [room :mundane [y x]])
-      (let [d (reduce * 1 (repeat rec size))
+      (let [d (loop [rec (long rec) d 1]
+                (if (zero? rec)
+                  d
+                  (recur (unchecked-dec rec)
+                         (unchecked-multiply d size))))
             room-pos [(quot y d) (quot x d)]
             pos-in-room [(rem y d) (rem x d)]]
         (recur (get-in rooms [room :recursive room-pos])
-               pos-in-room
-               (dec rec))))))
+               (dec rec)
+               pos-in-room)))))
 
 (defn part1
   [{:keys [rooms size]} rec]
   (let [total-size (reduce * size (repeat rec size))
+        expand (memoize (expand rooms size))
         entry-points (->> (range total-size)
-                          (filter (fn [y] (= (expand rooms size "T" rec [y 0]) ".")))
+                          (filter (fn [y] (= (expand "T" rec [y 0]) ".")))
                           (map (fn [y] [y 0])))]
     (lib/a-star-search
       :init
@@ -62,7 +65,7 @@
           (->> [[1 0] [-1 0] [0 1] [0 -1]]
                (keep (fn [[dy dx]]
                        (let [y (+ (first state) dy) x (+ (second state) dx)]
-                         (when (= (expand rooms size "T" rec [y x]) ".")
+                         (when (= (expand "T" rec [y x]) ".")
                            [[y x] (inc cost)])))))))
       (fn [state]
         (if (= :init state)
