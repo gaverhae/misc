@@ -36,17 +36,18 @@
   (loop [room room
          [y x] pos
          rec rec]
-    (if (= rec 1)
+    (if (= rec 0)
       (get-in rooms [room :mundane [y x]])
-      (let [room-pos [(quot y size) (quot x size)]
-            pos-in-room [(rem y size) (rem x size)]]
+      (let [d (reduce * 1 (repeat rec size))
+            room-pos [(quot y d) (quot x d)]
+            pos-in-room [(rem y d) (rem x d)]]
         (recur (get-in rooms [room :recursive room-pos])
                pos-in-room
                (dec rec))))))
 
 (defn part1
   [{:keys [rooms size]} rec]
-  (let [total-size (reduce * 1 (repeat rec size))
+  (let [total-size (reduce * size (repeat rec size))
         entry-points (->> (range total-size)
                           (filter (fn [y] (= (expand rooms size "T" rec [y 0]) ".")))
                           (map (fn [y] [y 0])))]
@@ -73,8 +74,8 @@
   input)
 
 (lib/check
-  [part1 sample 2] 40
-  #_#_[part1 sample 8] 19472200
+  [part1 sample 1] 40
+  [part1 sample 8] 19472200
   #_#_[part1 puzzle] 0
   #_#_[part2 sample] 0
   #_#_[part2 puzzle] 0)
