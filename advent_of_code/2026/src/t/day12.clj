@@ -184,12 +184,12 @@
 (defn part1
   [{:keys [rooms size]} rec]
   (assert (->> (vals rooms) (map :mundane) (every? (only-four-entries size))))
-  (let [rooms-0 (simplify-rooms (prepare-0 rooms))
-        rooms-1 (simplify-rooms (expand-rooms rooms rooms-0 size 1))
-        rooms-2 (simplify-rooms (expand-rooms rooms rooms-1 size 2))]
-    (if (= 1 rec)
-      (extract-result rooms-1)
-      (extract-result rooms-2))))
+  (loop [cur (simplify-rooms (prepare-0 rooms))
+         n 0]
+    (if (= rec n)
+      (extract-result cur)
+      (recur (simplify-rooms (expand-rooms rooms cur size (inc n)))
+             (inc n)))))
 
 (defn part2
   [input]
