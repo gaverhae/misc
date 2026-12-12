@@ -85,5 +85,5 @@
 
 (lib/check
   [part1 sample] {:y 10185, :x 13797}
-  #_#_[part1 puzzle] {:y 15794, :x 14080}
-  #_#_[part2 puzzle] 0)
+  [part1 puzzle] {:y 15794, :x 14080}
+  [part2 puzzle] {:y 11968, :x 14206})
