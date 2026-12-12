@@ -71,7 +71,7 @@
     [:if [:< n1] [:minus n2]] (let [in1 (- n2 out)
                                     out1 (if (< in1 n1) (- n2 in1) in1)
                                     in2 out
-                                    out2 (if (> in2 n1) (- n2 in2) in2)]
+                                    out2 (if (< in2 n1) (- n2 in2) in2)]
                                 (cond (= out out1 out2) [in1 in2]
                                       (= out out1) [in1]
                                       (= out out2) [in2]
@@ -111,9 +111,9 @@
                            {:candidates [2026]
                             :code-so-far []}
                            (reverse input))]
-    (->> candidates
-         #_(filter (fn [s] (= 2026 (reduce apply-op s input))))
-         #_count)))
+    (->> (:candidates candidates)
+         (filter (fn [s] (= 2026 (reduce apply-op s input))))
+         count)))
 
 (lib/check
   [part1 sample] 3545
