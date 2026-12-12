@@ -146,4 +146,4 @@
   [part1 sample] 3545
   [part1 puzzle] 1997740
   [part2 sample] 40
-  #_#_[part2 puzzle] 0)
+  [part2 puzzle] 0)
