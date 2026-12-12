@@ -2,6 +2,7 @@
   (:require [clojure.core.match :refer [match]]
             [clojure.set :as set]
             [clojure.string :as string]
+            [clojure.walk :refer [postwalk]]
             [instaparse.core :refer [parser]]
             [t.lib :as lib :refer [->long]]))
 
@@ -14,46 +15,75 @@
      name := #'[^ ]+'
      num := #'[-+]?\\d+'"))
 
-(p "A is at 10606,13707")
-[:S [:is-at [:name "A"] [:num "10606"] [:num "13707"]]]
-(p "B is +17,-161 from A")
-[:S [:is-from [:name "B"] [:num "+17"] [:num "-161"] [:name "A"]]]
-(p "SHOVEL is between F and C")
-[:S [:between [:name "SHOVEL"] [:name "F"] [:name "C"]]]
-
 (defn parse
   [lines]
   (->> lines
        (map (fn [line]
               (match (second (p line))
-                [:is-at [:name a] [:num y] [:num x]]
-                #_=> [a [:is-at [(->long y) (->long x)]]]
-                [:is-from [:name a] [:num dy] [:num dx] [:name b]]
-                #_=> [a [:is-from b [(->long dy) (->long dx)]]]
-                [:between [:name a] [:name b] [:name c]]
-                #_=> [a [:between [b c]]])))
+                [:is-at [:name a] [:num y] [:num x]] {a {:y (->long y), :x (->long x)}}
+                [:is-from [:name a] [:num dy] [:num dx] [:name b]] {a {:y (->long dy)
+                                                                       :x (->long dx)
+                                                                       b 1}
+                                                                    b {:y (- (->long dy))
+                                                                       :x (- (->long dx))
+                                                                       a 1}}
+                [:between [:name a] [:name b] [:name c]] {a {b 1/2, c 1/2}
+                                                          b {a 2, c -1}
+                                                          c {a 2, b -1}})))
+       set))
+
+(defn simplify
+  [expr]
+  (->> expr
+       (keep (fn [[k v]] (when (not (zero? v)) [k v])))
        (into {})))
 
-(defn resolve-position
-  [rules label]
-  (match (get rules label)
-    [:is-at p] p
-    [:is-from a [dy dx]] (let [[y x] (resolve-position rules a)]
-                           [(+ y dy) (+ x dx)])
-    [:between [a b]] (let [[ya xa] (resolve-position rules a)
-                           [yb xb] (resolve-position rules b)]
-                       [(/ (+ ya yb) 2) (/ (+ xa xb) 2)])))
+(defn replace-in
+  [expr reference replacement]
+  (let [coeff (get expr reference 0)]
+    (simplify (reduce (fn [acc [k v]]
+                        (update acc k (fn [old] (+ (or old 0) (* coeff v)))))
+                      (dissoc expr reference)
+                      replacement))))
+
+(defn extract
+  [rules target]
+  (->> rules
+       (keep (fn [rule]
+               (when (contains? rule target)
+                 (let [rep (get rule target)]
+                   [rep
+                    (->> (disj rules rule)
+                         (map (fn [rule]
+                                (->> rule
+                                     (map (fn [[rf expr]]
+                                            [rf (replace-in expr rf rep)]))
+                                     (into {}))))
+                         set)]))))))
+
+(defn solve
+  [rules target]
+  (loop [to-check (extract rules target)]
+    (if (empty? to-check)
+      :error
+      (let [[[expr rules] & to-check] to-check]
+        (if (= #{:x :y} (set (keys expr)))
+          expr
+          (let [k (->> (keys expr) (remove #{:x :y}) first)]
+            (recur (->> (extract rules k)
+                        (map (fn [[rep rules]]
+                               [(replace-in expr k rep) rules]))
+                        (concat to-check)))))))))
 
 (defn part1
   [input]
-  (resolve-position input "SHOVEL"))
+  (solve input "SHOVEL"))
 
 (defn part2
   [input]
-  input)
+  (solve input "X"))
 
 (lib/check
-  [part1 sample] [10185 13797]
-  [part1 puzzle] [15794 14080]
-  #_#_[part2 sample] 0
-  #_#_[part2 puzzle] 0)
+  [part1 sample] {:y 10185, :x 13797}
+  [part1 puzzle] {:y 15794, :x 14080}
+  [part2 puzzle] {:y 11968, :x 14206})
