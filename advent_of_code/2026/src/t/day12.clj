@@ -47,7 +47,7 @@
                (dec rec)
                pos-in-room)))))
 
-(defn part1
+#_(defn part1
   [{:keys [rooms size]} rec]
   (let [total-size (reduce * size (repeat rec size))
         expand (expand rooms size)
@@ -72,6 +72,21 @@
           0
           (- (dec total-size) (second state)))))))
 
+(defn part1
+  [{:keys [rooms size]} rec]
+  (assert (->> (vals rooms)
+               (map :mundane)
+               (every? (fn [m]
+                         (every? (fn [[p c]] (= c (get m p)))
+                                 (for [y (range size)
+                                       x (range size)
+                                       :when (or (zero? x) (zero? y)
+                                                 (= (dec size) x) (= (dec size) y))]
+                                   [[y x] (if (or (= x (quot size 2))
+                                                  (= y (quot size 2)))
+                                            "." "#")]))))))
+  nil)
+
 (defn part2
   [input]
   input)
@@ -79,6 +94,6 @@
 (lib/check
   #_#_[part1 sample 1] 40
   [part1 sample 7] 19472200
-  #_#_[part1 puzzle] 0
+  [part1 puzzle 1] 0
   #_#_[part2 sample] 0
   #_#_[part2 puzzle] 0)
