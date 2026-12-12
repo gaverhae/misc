@@ -170,25 +170,26 @@
                       (into {}))]))
          (into {}))))
 
+(defn extract-result
+  [rooms]
+  (let [max-x (->> (get rooms "T")
+                   (map (fn [[[_ x] s]] x))
+                   (apply max))]
+    (->> (get rooms "T")
+         (filter (fn [[[_ x] s]] (= 0 x)))
+         (mapcat (fn [[_ s]] (->> s (mapcat (fn [[cost [_ x]]] (if (= max-x x) [cost] []))))))
+         sort
+         first)))
+
 (defn part1
   [{:keys [rooms size]} rec]
   (assert (->> (vals rooms) (map :mundane) (every? (only-four-entries size))))
   (let [rooms-0 (simplify-rooms (prepare-0 rooms))
         rooms-1 (simplify-rooms (expand-rooms rooms rooms-0 size 1))
         rooms-2 (simplify-rooms (expand-rooms rooms rooms-1 size 2))]
-    (prn [:rooms-1 rooms-1])
-    (prn [:rooms-2-ex (sort (get (expand-rooms rooms rooms-1 size 2) "T"))])
     (if (= 1 rec)
-      (->> (get rooms-1 "T")
-           (filter (fn [[[_ x] s]] (= 0 x)))
-           (mapcat (fn [[_ s]] (->> s (mapcat (fn [[cost [_ x]]] (if (= (dec (* size size)) x) [cost] []))))))
-           sort
-           first)
-      (do
-        (prn [:rooms-2-T (->> (get rooms-2 "T") sort)])
-        rooms-2
-
-        ))))
+      (extract-result rooms-1)
+      (extract-result rooms-2))))
 
 (defn part2
   [input]
