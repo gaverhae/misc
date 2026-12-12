@@ -7,53 +7,62 @@
 
 (defn parse
   [lines]
-  (->> lines
-       (partition-by #{""})
-       (partition-by #{["" ""]})
-       (remove #{[["" ""]]})
-       (map (fn [[[room] _ rec _ m]]
-              (let [[_ room] (re-matches #"Room \"(.)\":" room)]
-                [room
-                 {:recursive (->> rec
-                                  (map-indexed (fn [y line]
-                                                 (->> line
-                                                      (map-indexed (fn [x c]
-                                                                     [[y x] (str c)])))))
-                                  (apply concat)
-                                  (into {}))
-                  :mundane (->> m
-                                (map-indexed (fn [y line]
-                                               (->> line
-                                                    (map-indexed (fn [x c]
-                                                                   [[y x] (str c)])))))
-                                (apply concat)
-                                (into {}))}])))
-       (into {})))
+  {:rooms (->> lines
+               (partition-by #{""})
+               (partition-by #{["" ""]})
+               (remove #{[["" ""]]})
+               (map (fn [[[room] _ rec _ m]]
+                      (let [[_ room] (re-matches #"Room \"(.)\":" room)]
+                        [room
+                         {:recursive (->> rec
+                                          (map-indexed (fn [y line]
+                                                         (->> line
+                                                              (map-indexed (fn [x c]
+                                                                             [[y x] (str c)])))))
+                                          (apply concat)
+                                          (into {}))
+                          :mundane (->> m
+                                        (map-indexed (fn [y line]
+                                                       (->> line
+                                                            (map-indexed (fn [x c]
+                                                                           [[y x] (str c)])))))
+                                        (apply concat)
+                                        (into {}))}])))
+               (into {}))
+   :size (->> lines rest rest first count)})
 
 (defn expand
-  [schematic positions]
-  (loop [pos positions
-         m "T"]
-    (if (empty? pos)
-      :error
-      (let [[p & pos] pos]
-        (if (empty? pos)
-          (get-in schematic [m :mundane p])
-          (recur pos (get-in schematic [m :recursive p])))))))
+  [rooms size room rec pos]
+  (loop [room room
+         [y x] pos
+         rec rec]
+    (if (= rec 1)
+      (get-in rooms [room :mundane [y x]])
+      (let [room-pos [(quot y size) (quot x size)]
+            pos-in-room [(rem y size) (rem x size)]]
+        (recur (get-in rooms [room :recursive room-pos])
+               pos-in-room
+               (dec rec))))))
 
 (defn part1
-  [schem rec-level]
-  (loop [to-check [(repeat rec-level [0 0])]]
-    (let [[tc & to-check] to-check]
-      (println (expand schem tc)))))
-
+  [{:keys [rooms size]} rec]
+  (prn [size rec])
+  (let [rec 2
+        size (reduce * 1 (repeat rec size))]
+    (prn [:size size])
+    (loop [y 0
+           x 0]
+      (print (expand rooms size "T" rec [y x]))
+      (cond (= (inc x) (inc y) size) (do (println) :done)
+            (= (inc x) size) (do (println) (recur (inc y) 0))
+            :else (recur y (inc x))))))
 
 (defn part2
   [input]
   input)
 
 (lib/check
-  [part1 sample 1] 40
+  [part1 sample 2] 40
   #_#_[part1 sample 8] 19472200
   #_#_[part1 puzzle] 0
   #_#_[part2 sample] 0
