@@ -198,12 +198,13 @@
 (lib/check
   [part1 sample 1] 40
   [part1 sample 2] 222
-  #_#_[part1 sample 3] 1168
-  #_#_[part1 sample 4] 6006
-  #_#_[part1 sample 5] 30520
-  #_#_[part1 sample 6] 154062
-  #_#_[part1 sample 7] 774688
-  #_#_[part1 sample 7] 19472200
+  [part1 sample 3] 1168
+  [part1 sample 4] 6006
+  [part1 sample 5] 30520
+  [part1 sample 6] 154062
+  [part1 sample 7] 774688
+  [part1 sample 8] 3886566
+  [part1 sample 9] 19472200
   #_#_[part1 puzzle 1] 0
   #_#_[part2 sample] 0
   #_#_[part2 puzzle] 0)
