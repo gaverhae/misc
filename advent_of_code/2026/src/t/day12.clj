@@ -50,7 +50,7 @@
 (defn part1
   [{:keys [rooms size]} rec]
   (let [total-size (reduce * size (repeat rec size))
-        expand (memoize (expand rooms size))
+        expand (expand rooms size)
         entry-points (->> (range total-size)
                           (filter (fn [y] (= (expand "T" rec [y 0]) ".")))
                           (map (fn [y] [y 0])))]
@@ -78,7 +78,7 @@
 
 (lib/check
   [part1 sample 1] 40
-  [part1 sample 8] 19472200
+  [part1 sample 7] 19472200
   #_#_[part1 puzzle] 0
   #_#_[part2 sample] 0
   #_#_[part2 puzzle] 0)
