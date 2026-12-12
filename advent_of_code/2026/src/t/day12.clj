@@ -46,15 +46,13 @@
 
 (defn part1
   [{:keys [rooms size]} rec]
-  (prn [size rec])
   (let [rec 2
-        size (reduce * 1 (repeat rec size))]
-    (prn [:size size])
+        total-size (reduce * 1 (repeat rec size))]
     (loop [y 0
            x 0]
       (print (expand rooms size "T" rec [y x]))
-      (cond (= (inc x) (inc y) size) (do (println) :done)
-            (= (inc x) size) (do (println) (recur (inc y) 0))
+      (cond (= (inc x) (inc y) total-size) (do (println) :done)
+            (= (inc x) total-size) (do (println) (recur (inc y) 0))
             :else (recur y (inc x))))))
 
 (defn part2
