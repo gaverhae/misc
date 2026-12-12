@@ -21,30 +21,12 @@
        (map (fn [line]
               (match (second (p line))
                 [:is-at [:name a] [:num y] [:num x]] {a [:lit [(->long y) (->long x)]]}
-                [:is-from [:name a] [:num dy] [:num dx] [:name b]] {a [:+ [:lit [(->long dy) (->long dx)]] [:ref b]]
-                                                                    b [:+ [:lit [(- (->long dy)) (- (->long dx))]] [:ref a]]}
-                [:between [:name a] [:name b] [:name c]] {a [:+ [:div [:ref b]] [:div [:ref c]]]
-                                                          b [:- [:mult [:ref a]] [:ref c]]
-                                                          c [:- [:mult [:ref a]] [:ref b]]})))
+                [:is-from [:name a] [:num dy] [:num dx] [:name b]] {a [:+ [:lit [(->long dy) (->long dx)]] [b 1]]
+                                                                    b [:+ [:lit [(- (->long dy)) (- (->long dx))]] [a 1]]}
+                [:between [:name a] [:name b] [:name c]] {a [:+ [b 1/2] [c 1/2]]
+                                                          b [:- [a 2] [c 1]]
+                                                          c [:- [a 2] [b 1]]})))
        set))
-
-(defn select-relevant-rules
-  [rules label]
-  (let [label->rules (->> rules
-                          (mapcat (fn [r]
-                                    (match r
-                                      [:= [:ref a] _] [[a r]]
-                                      [:= [:ref a] [:+ [:ref b] _]] [[a r] [b r]]
-                                      [:= [:ref a] [:div [:+ [:ref b] [:ref c]]]] [[a r] [b r] [c r]])))
-                          (reduce (fn [acc [l r]]
-                                    (update acc l (fnil conj #{}) r))
-                                  {}))
-        rule->labels (->> label->rules
-                          (mapcat (fn [[l rs]]
-                                    (->> rs (map (fn [r] [r l])))))
-                          (reduce (fn [acc [r l]]
-                                    (update acc r (fnil conj #{}) l))))
-        h (fn ! [labels rules])]))
 
 (defn simplify-step
   [expression]
@@ -242,38 +224,6 @@
                           (concat to-expand)
                           doall))))
           expr)))))
-
-(def p1 (->> @puzzle))
-
-(take 2 p1)
-({"MMHMT" [:lit [10835 15843]]} {"FHDD" [:+ [:lit [193 49]] [:ref "HDRQM"]], "HDRQM" [:+ [:lit [-193 -49]] [:ref "FHDD"]]})
-
-(count p1)
-784
-
-(def p2
-  (loop [p p1]
-    (if-let [[label lit] (->> p
-                              (some (fn [rule]
-                                      (->> rule
-                                           (filter (fn [[l r]]
-                                                     (= (first r) :lit)))
-                                           first))))]
-      (recur (->> p
-                  (map (fn [rule]
-                         (->> (dissoc rule label)
-                              (map (fn [[l r]]
-                                     [l (simplify-expr (replace-in r l lit))]))
-                              (into {}))))
-                  set))
-      p)))
-
-(count p2)
-679
-
-(take 5 p2)
-({"PDVRK" [:+ [:mult [:ref "FT"]] [:- [:ref "QMWD"]]], "QMWD" [:+ [:mult [:ref "FT"]] [:- [:ref "PDVRK"]]]} {"FHDD" [:+ [:lit [193 49]] [:ref "HDRQM"]], "HDRQM" [:+ [:lit [-193 -49]] [:ref "FHDD"]]} {"MGPV" [:+ [:div [:ref "KSFJB"]] [:div [:ref "RT"]]], "KSFJB" [:+ [:mult [:ref "MGPV"]] [:- [:ref "RT"]]], "RT" [:+ [:mult [:ref "MGPV"]] [:- [:ref "KSFJB"]]]} {"FBVBKM" [:+ [:lit [-22 -336]] [:ref "QDCG"]], "QDCG" [:+ [:lit [22 336]] [:ref "FBVBKM"]]} {"MPVJSR" [:+ [:div [:ref "RG"]] [:div [:ref "JWHG"]]], "RG" [:+ [:mult [:ref "MPVJSR"]] [:- [:ref "JWHG"]]], "JWHG" [:+ [:mult [:ref "MPVJSR"]] [:- [:ref "RG"]]]})
-
 
 (defn part1
   [input]
