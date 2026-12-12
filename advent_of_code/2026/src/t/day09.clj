@@ -253,7 +253,7 @@
   (let [choice (->> graph
                     (some (fn [[p cs]] (when (> (count cs) 1) [p cs]))))]
     #_(prn [:graph (sort graph)])
-    #_(prn [:choice choice])
+    (prn [:choice choice])
     (cond (and (nil? choice) (single-loop? graph)) graph
           (nil? choice) nil
           :else
@@ -302,8 +302,8 @@
           "||||..---7"
           "LJLJL----J"]] 1853455
   #_#_[part1 puzzle] 7972978718
-  [part2 sample] 662985
-  [part2 [".........."
+  #_#_[part2 sample] 662985
+  #_#_[part2 [".........."
           ".|.F..|..."
           "..|....-.."
           "...L.F-..J"
@@ -313,4 +313,4 @@
           "|........."
           "..||..-.-."
           ".........."]] 2663193
-  #_#_[part2 puzzle] 0)
+  [part2 puzzle] 0)
