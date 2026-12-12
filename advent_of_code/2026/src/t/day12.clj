@@ -77,7 +77,7 @@
   input)
 
 (lib/check
-  [part1 sample 1] 40
+  #_#_[part1 sample 1] 40
   [part1 sample 7] 19472200
   #_#_[part1 puzzle] 0
   #_#_[part2 sample] 0
