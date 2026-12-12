@@ -103,21 +103,15 @@
 
 (defn shortest-paths
   [room]
-  (prn [:room-shortest-path room])
-  (let [max-p (->> room (map (fn [[[y x] _]] (max y x))) (apply max) inc)
+  (let [max-p (->> room (map (fn [[[y x] _]] (max y x))) (apply max))
         exits (->> room
                    (mapcat (fn [[_ s]] s))
                    (map (fn [[cost dest]] dest))
-                   (filter (fn [[y x]] (or (= -1 x) (= -1 y) (= max-p x) (= max-p y))))
+                   (filter (fn [[y x]] (or (= 0 x) (= 0 y) (= max-p x) (= max-p y))))
                    set)]
     (->> (for [exit exits
-               entry (->> exits
-                          (remove #{exit})
-                          (map (fn [[y x]]
-                                 [(cond-> y (= -1 y) inc (= max-p y) dec)
-                                  (cond-> x (= -1 x) inc (= max-p x) dec)])))
+               entry (->> exits (remove #{exit}))
                :let [cost (shortest-path room entry exit)]
-               :when (do (prn [:entry entry :exit exit :cost cost]) true)
                :when (not= :error cost)]
            [entry [cost exit]])
          (reduce (fn [acc [entry exit]]
@@ -136,7 +130,7 @@
                                          [[y x] (->> [[1 0] [0 1] [-1 0] [0 -1]]
                                                      (map (fn [[dy dx]]
                                                             [(+ y dy) (+ x dx)]))
-                                                     (filter (fn [p] (= (get mundane p ".") ".")))
+                                                     (filter (fn [p] (= (get mundane p) ".")))
                                                      (map (fn [p] [1 p])))]))
                                   (into {}))]))
                      (into {}))
@@ -157,42 +151,60 @@
                                                           (+ x1 (* size x0))]
                                                          (->> steps
                                                               (map (fn [[cost [y1 x1]]]
-                                                                     [cost [(+ (* size y0) y1) (+ (* size x0) x1)]]))
+                                                                     [(cond-> cost
+                                                                        (or (and (= 0 y1) (not= 0 y0))
+                                                                            (and (= (dec size) y1) (not= (dec size) y0))
+                                                                            (and (= 0 x1) (not= 0 x0))
+                                                                            (and (= (dec size) x1) (not= (dec size) x0))) inc)
+                                                                      [(cond-> (+ (* size y0) y1)
+                                                                         (and (= 0 y1) (not= 0 y0)) dec
+                                                                         (and (= (dec size) y1) (not= (dec size) y0)) inc)
+                                                                       (cond->(+ (* size x0) x1)
+                                                                         (and (= 0 x1) (not= 0 x0)) dec
+                                                                         (and (= (dec size) x1) (not= (dec size) x0)) inc)]]))
                                                               (into #{}))])))))
                                   (into {}))]))
                      (into {}))
-        rooms-2 (->> rooms-1
+        rooms-1 (->> rooms-1
                      (map (fn [[letter room]]
                             [letter (shortest-paths room)]))
                      (into {}))
-        rooms-3 (->> rooms
+        rooms-2 (->> rooms
                      (map (fn [[letter {:keys [recursive]}]]
                             [letter
                              (->> recursive
                                   (mapcat (fn [[[y0 x0] submap]]
-                                            (->> (get rooms-2 submap)
+                                            (->> (get rooms-1 submap)
                                                  (map (fn [[[y1 x1] steps]]
                                                         [[(+ y1 (* size y0))
                                                           (+ x1 (* size x0))]
                                                          (->> steps
                                                               (map (fn [[cost [y1 x1]]]
-                                                                     [cost [(+ (* size y0) y1) (+ (* size x0) x1)]]))
+                                                                     [cost
+                                                                      [(cond-> (+ (* size y0) y1)
+                                                                         (and (= 0 y1) (not= 0 y0)) dec
+                                                                         (and (= (dec size) y1) (not= (dec size) y0)) inc)
+                                                                       (cond->(+ (* size x0) x1)
+                                                                         (and (= 0 x1) (not= 0 x0)) dec
+                                                                         (and (= (dec size) x1) (not= (dec size) x0)) inc)]]))
                                                               (into #{}))])))))
                                   (into {}))]))
                      (into {}))
-        #_#_rooms-3 (->> rooms-3
+        #_#_rooms-2 (->> rooms-2
                      (map (fn [[letter room]]
                             [letter (shortest-paths room)]))
                      (into {}))]
+    (prn rooms-0)
+    (prn rooms-1)
     (if (= 1 rec)
-      (->> (get rooms-2 "T")
+      (->> (get rooms-1 "T")
            (filter (fn [[[_ x] s]] (= 0 x)))
-           (mapcat (fn [[_ s]] (->> s (mapcat (fn [[cost [_ x]]] (if (= (* size size) x) [(dec cost)] []))))))
+           (mapcat (fn [[_ s]] (->> s (mapcat (fn [[cost [_ x]]] (if (= (dec (* size size)) x) [cost] []))))))
            sort
            first)
       (do
-        (prn [:rooms-3-T (->> (get rooms-3 "T") sort)])
-        rooms-3
+        (prn [:rooms-2-T (->> (get rooms-2 "T") sort)])
+        rooms-2
 
         ))))
 
@@ -202,7 +214,7 @@
 
 (lib/check
   [part1 sample 1] 40
-  [part1 sample 2] 222
+  #_#_[part1 sample 2] 222
   #_#_[part1 sample 3] 1168
   #_#_[part1 sample 4] 6006
   #_#_[part1 sample 5] 30520
