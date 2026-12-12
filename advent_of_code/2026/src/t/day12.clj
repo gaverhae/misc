@@ -86,7 +86,7 @@
 
 (defn shortest-path
   [room entry exit]
-  (let [res (loop [to-check [[0 entry]]
+  (loop [to-check [[0 entry]]
          seen? #{entry}]
     (if (empty? to-check)
       :error
@@ -99,29 +99,25 @@
                                 [(+ cost added-cost) new-p])))
                       (concat to-check)
                       (sort-by first))
-                 (conj seen? p))))))]
-  (prn [:shortest-path entry exit res])
-  res))
+                 (conj seen? p)))))))
 
 (defn shortest-paths
   [room]
-  (prn [:room (sort room)])
-  (let [max-p (->> room (map (fn [[[y x] _]] (max y x))) (apply max) inc)]
-    (prn [:max-p max-p])
-    (->> (for [entry-y (range max-p)
-               entry-x (range max-p)
-               :when (or (zero? entry-y) (zero? entry-x)
-                         (= (dec max-p) entry-y) (= (dec max-p) entry-x))
-               :let [entry [entry-y entry-x]]
-               :when (seq (get room entry))
-               exit-y (range max-p)
-               exit-x (range max-p)
-               :when (or (zero? exit-y) (zero? exit-x)
-                         (= (dec max-p) exit-y) (= (dec max-p) exit-x))
-               :let [exit [exit-y exit-x]]
-               :when (seq (get room exit))
-               :when (not= entry exit)
+  (prn [:room-shortest-path room])
+  (let [max-p (->> room (map (fn [[[y x] _]] (max y x))) (apply max) inc)
+        exits (->> room
+                   (mapcat (fn [[_ s]] s))
+                   (map (fn [[cost dest]] dest))
+                   (filter (fn [[y x]] (or (= -1 x) (= -1 y) (= max-p x) (= max-p y))))
+                   set)]
+    (->> (for [exit exits
+               entry (->> exits
+                          (remove #{exit})
+                          (map (fn [[y x]]
+                                 [(cond-> y (= -1 y) inc (= max-p y) dec)
+                                  (cond-> x (= -1 x) inc (= max-p x) dec)])))
                :let [cost (shortest-path room entry exit)]
+               :when (do (prn [:entry entry :exit exit :cost cost]) true)
                :when (not= :error cost)]
            [entry [cost exit]])
          (reduce (fn [acc [entry exit]]
@@ -161,13 +157,7 @@
                                                           (+ x1 (* size x0))]
                                                          (->> steps
                                                               (map (fn [[cost [y1 x1]]]
-                                                                     [(inc cost)
-                                                                      [(+ (* size y0) (cond-> y1
-                                                                                        (= (dec size) y1) inc
-                                                                                        (zero? y1) dec))
-                                                                       (+ (* size x0) (cond-> x1
-                                                                                        (= (dec size) x1) inc
-                                                                                        (zero? x1) dec))]]))
+                                                                     [cost [(+ (* size y0) y1) (+ (* size x0) x1)]]))
                                                               (into #{}))])))))
                                   (into {}))]))
                      (into {}))
@@ -175,9 +165,11 @@
                      (map (fn [[letter room]]
                             [letter (shortest-paths room)]))
                      (into {}))]
+
+    :TODO
     (prn [:T (sort (get rooms-1 "T"))])
     #_rooms-1
-    rooms-2
+    rooms-3
     #_(->> rooms-2 (map (fn [[letter t]] [letter (keys t)])))))
 
 
