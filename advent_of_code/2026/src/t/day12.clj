@@ -46,14 +46,27 @@
 
 (defn part1
   [{:keys [rooms size]} rec]
-  (let [rec 2
-        total-size (reduce * 1 (repeat rec size))]
-    (loop [y 0
-           x 0]
-      (print (expand rooms size "T" rec [y x]))
-      (cond (= (inc x) (inc y) total-size) (do (println) :done)
-            (= (inc x) total-size) (do (println) (recur (inc y) 0))
-            :else (recur y (inc x))))))
+  (let [total-size (reduce * 1 (repeat rec size))
+        entry-points (->> (range total-size)
+                          (filter (fn [y] (= (expand rooms size "T" rec [y 0]) ".")))
+                          (map (fn [y] [y 0])))]
+    (lib/a-star-search
+      :init
+      (fn [state]
+        (and (not= :init state)
+             (= (second state) (dec total-size))))
+      (fn [[state cost]]
+        (if (= state :init)
+          (->> entry-points (map (fn [state] [state 0])))
+          (->> [[1 0] [-1 0] [0 1] [0 -1]]
+               (keep (fn [[dy dx]]
+                       (let [y (+ (first state) dy) x (+ (second state) dx)]
+                         (when (= (expand rooms size "T" rec [y x]) ".")
+                           [[y x] (inc cost)])))))))
+      (fn [state]
+        (if (= :init state)
+          0
+          (- (dec total-size) (second state)))))))
 
 (defn part2
   [input]
