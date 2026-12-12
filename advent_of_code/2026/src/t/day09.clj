@@ -60,14 +60,17 @@
           board
           (recur new-board))))))
 
+(defn encode
+  [board]
+  (->> board
+       (map (fn [[p c]] [p (if (= "." c)
+                             #{"-" "L" "J" "F" "7" "|"}
+                             #{c})]))
+       (into {})))
+
 (defn close-loop
-  [{:keys [board h w]}]
-  (let [board (->> board
-                   (map (fn [[p c]] [p (if (= "." c)
-                                         #{"-" "L" "J" "F" "7" "|"}
-                                         #{c})]))
-                   (into {}))
-        open-left? #{"7" "J" "-"}
+  [board h w]
+  (let [open-left? #{"7" "J" "-"}
         open-down? #{"7" "F" "|"}
         open-up? #{"J" "L" "|"}
         open-right? #{"F" "L" "-"}
@@ -231,11 +234,19 @@
                 (* v (+ 1 y (* 1000 x))))))
        (reduce + 0)))
 
+(defn remove-one-choice
+  [graph h w]
+  (prn [:before (sort graph)])
+  (let [g (assoc graph [4 1] #{"-"})]
+    (prn [:updated (sort g)])
+    (prn [:after (sort (close-loop g h w))])
+    graph))
+
 (defn part2
-  [input]
-  (->> (close-loop input)
-       (make-numeric)
-       (reduce-network)
+  [{:keys [board h w]}]
+  (-> (close-loop (encode board) h w)
+       (remove-one-choice h w)
+       #_(make-numeric)
        sort
        prn
        #_(map (fn [[[y x] c]]
