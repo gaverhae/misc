@@ -191,6 +191,34 @@
             (java.time.Duration/.toMinutesPart d)
             (java.time.Duration/.toSecondsPart d))))
 
+(def insert
+  (fn ! [s c]
+    (if (empty? s)
+      [[c c]]
+      (let [[a b] (first s)]
+        (cond (<= a c b) s
+              (= (inc b) c) (let [s (rest s)]
+                              (if (empty? s)
+                                [[a c]]
+                                (let [[[d e] & s] s]
+                                  (if (= d c)
+                                    (cons [a e] s)
+                                    (cons [a c] (cons [d e] s))))))
+              (= (dec a) c) (cons [c b] (rest s))
+              (< c a) (cons [c c] s)
+              (> c b) (cons [a b] (! (rest s) c)))))))
+
+(comment
+
+(-> ()
+    (insert 5)
+    (insert 3)
+    (insert 12)
+    (insert 6)
+    )
+([3 3] [5 6] [12 12])
+)
+
 (defn part2
   [input]
   #_(prn [:in (count input) input])
@@ -200,17 +228,24 @@
         candidates (reduce (fn [{:keys [candidates code-so-far]} line]
                              (prn [(time-since start) :code (count code-so-far) :candidates (count candidates) candidates])
                              (let [code-so-far (cons line code-so-far)
+                                   insert (fn ! [s c]
+                                            (if (empty? s)
+                                              [[c c]]
+                                              (let [[a b] (first s)]
+                                                (cond (<= a c b) s
+                                                      (= (inc b) c) (let [s (rest s)]
+                                                                      (if (empty? s)
+                                                                        [[a c]]
+                                                                        (let [[[d e] & s] s]
+                                                                          (if (= d c)
+                                                                            (cons [a e] s)
+                                                                            (cons [a c] (cons [d e] s))))))
+                                                      (= (dec a) c) (cons [c b] (rest s))
+                                                      (< c a) (cons [c c] s)
+                                                      (> c b) (cons [a b] (! (rest s) c))))))
                                    candidates (->> candidates
-                                                   (mapcat
-                                                     (fn [[a b]]
-                                                       (let [r (->> (range a (inc b)) (mapcat line) sort)]
-                                                         (reduce (fn [acc c]
-                                                                   (let [[a b] (peek acc)]
-                                                                     (if (= c (inc b))
-                                                                       (conj (pop acc) [a c])
-                                                                       (conj acc [c c]))))
-                                                                 [[(first r) (first r)]]
-                                                                 (rest r))))))]
+                                                   (mapcat (fn [[a b]] (->> (range a (inc b)) (mapcat line))))
+                                                   (reduce insert ()))]
                                {:code-so-far code-so-far
                                 :candidates candidates}))
                            {:candidates [[2026 2026]]
@@ -223,5 +258,5 @@
 (lib/check
   #_#_[part1 sample] 3545
   #_#_[part1 puzzle] 1997740
-  #_#_[part2 sample] 40
-  [part2 puzzle] 0)
+  [part2 sample] 40
+  #_#_[part2 puzzle] 0)
