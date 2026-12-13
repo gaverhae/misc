@@ -228,7 +228,7 @@
         candidates (reduce (fn [{:keys [candidates code-so-far]} line]
                              (prn [(time-since start) :code (count code-so-far) :candidates (count candidates) candidates])
                              (let [code-so-far (cons line code-so-far)
-                                   insert (fn ! [s c]
+                                   #_#_insert (fn ! [s c]
                                             (if (empty? s)
                                               [[c c]]
                                               (let [[a b] (first s)]
@@ -243,9 +243,15 @@
                                                       (= (dec a) c) (cons [c b] (rest s))
                                                       (< c a) (cons [c c] s)
                                                       (> c b) (cons [a b] (! (rest s) c))))))
+                                   _ (prn [:cheat (->> (first candidates) (map line))])
                                    candidates (->> candidates
                                                    (mapcat (fn [[a b]] (->> (range a (inc b)) (mapcat line))))
-                                                   (reduce insert ()))]
+                                                   #_(reduce insert ())
+                                                   (reduce (fn [[m M] e]
+                                                             [(min m e) (max M e)])
+                                                           [Long/MAX_VALUE Long/MIN_VALUE])
+                                                   vector
+                                                   )]
                                {:code-so-far code-so-far
                                 :candidates candidates}))
                            {:candidates [[2026 2026]]
