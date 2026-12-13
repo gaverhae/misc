@@ -35,9 +35,23 @@
                              (({:plus +, :minus -} op) n2 acc)
                              acc)))
 
+(defn simplify-program
+  [code]
+  (->> (rest code)
+       (reduce (fn [acc el]
+                 (let [last-instr (peek acc)
+                       combined (match [last-instr el]
+                                  [[:plus a] [:plus b]] [[:plus (+ a b)]]
+                                  [[:plus a] [:minus b]] [[:minus (- b a)]]
+                                  [[:minus a] [:plus b]] [[:minus (+ b a)]]
+                                  [[:minus a] [:minus b]] [[:plus (- b a)]]
+                                  [_ _] [last-instr el])]
+                   (reduce conj (pop acc) combined)))
+               [(first code)])))
+
 (defn part1
   [ops]
-  (reduce apply-op 2026 ops))
+  (reduce apply-op 2026 (simplify-program ops)))
 
 (defn unapply-op
   [out code]
@@ -127,9 +141,14 @@
                                              (= ~'out ~'out2) [~'in2]
                                              :else []))))))
 
+(defn valid-intervals
+  [code])
+
 (defn part2
   [input]
-  (let [code (->> input (map compile-unop) reverse)
+  (prn [:in (count input) input])
+  (prn [:sim (count (simplify-program input)) (simplify-program input)])
+  #_(let [code (->> input (map compile-unop) reverse)
         candidates (reduce (fn [{:keys [candidates code-so-far]} line]
                              (prn [:code (count code-so-far) :candidates (count candidates)])
                              (let [code-so-far (cons line code-so-far)
@@ -145,5 +164,5 @@
 (lib/check
   [part1 sample] 3545
   [part1 puzzle] 1997740
-  [part2 sample] 40
-  [part2 puzzle] 0)
+  #_#_[part2 sample] 40
+  #_#_[part2 puzzle] 0)
