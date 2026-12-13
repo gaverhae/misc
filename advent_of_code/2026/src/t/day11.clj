@@ -88,7 +88,7 @@
 
 (defn part1
   [ops]
-  (prn [:ops (count ops) :rem (count (remove-conditionals ops)) :simpl (count (simplify-program ops)) :rem-simpl (count (simplify-program (remove-conditionals ops)))
+  #_(prn [:ops (count ops) :rem (count (remove-conditionals ops)) :simpl (count (simplify-program ops)) :rem-simpl (count (simplify-program (remove-conditionals ops)))
         :cond-ops (->> ops (keep (fn [op] (= :if (first op)))) count) :rem-ops (->> (remove-conditionals ops) (keep (fn [op] (= :if (first op)))) count)])
   ;; => [:ops 12 :rem 12 :simpl 12 :rem-simpl 12 :cond-ops 12 :rem-ops 12]
   ;;    [:ops 161 :rem 161 :simpl 119 :rem-simpl 119 :cond-ops 161 :rem-ops 161]
@@ -193,15 +193,12 @@
 
 (defn part2
   [input]
-  (prn [:in (count input) input])
-  (prn [:sim (count (simplify-program input)) (simplify-program input)])
+  #_(prn [:in (count input) input])
+  #_(prn [:sim (count (simplify-program input)) (simplify-program input)])
   (let [start (java.time.Instant/now)
         code (->> input simplify-program (map compile-unop) reverse)
         candidates (reduce (fn [{:keys [candidates code-so-far]} line]
-                             (prn [(time-since start) :code (count code-so-far) :candidates (count candidates)
-                                   #_#_:intervals (->> candidates set sort (partition 2 1) (filter (fn [[a b]] (not= (inc a) b))) count)
-                                   :sample (->> candidates set sort (take 10))])
-                             (prn [:candidates candidates])
+                             (prn [(time-since start) :code (count code-so-far) :candidates (count candidates) candidates])
                              (let [code-so-far (cons line code-so-far)
                                    candidates (->> candidates
                                                    (mapcat
@@ -226,5 +223,5 @@
 (lib/check
   #_#_[part1 sample] 3545
   #_#_[part1 puzzle] 1997740
-  [part2 sample] 40
-  #_#_[part2 puzzle] 0)
+  #_#_[part2 sample] 40
+  [part2 puzzle] 0)
