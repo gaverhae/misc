@@ -248,6 +248,24 @@
             false
             (recur new-l)))))))
 
+(defn choiceless-loop
+  [graph start]
+  (let [graph (->> (make-numeric graph)
+                   (remove (fn [[p s]] (= s #{"#"})))
+                   (into {}))]
+    (loop [l #{}
+           to-expand [start]]
+      (prn [:l l :to-expand to-expand])
+      (if (empty? to-expand)
+        (count l)
+        (let [[e & to-expand] to-expand
+              opts (get graph e)]
+          (if (> (count opts) 1)
+            :choice
+            (recur (conj l e)
+                   (->> (concat to-expand (first opts))
+                        (remove l)))))))))
+
 (defn complete-single-loop
   [graph]
   (let [choice (->> graph
@@ -260,10 +278,14 @@
           (let [[p opts] choice]
             (->> opts
                  (some (fn [opt]
-                         (-> graph
-                             (assoc p #{opt})
-                             close-loop
-                             complete-single-loop))))))))
+                         (let [g (-> graph (assoc p #{opt}) close-loop)
+                               l? (choiceless-loop g p)]
+                           (cond (= :choice l?)
+                                 #_=> (complete-single-loop g)
+                                 (and (int? l?) (= l? (->> g (remove (fn [[p s]] (= s #{"#"}))) count)))
+                                 #_=> g
+                                 (int? l?)
+                                 #_=> nil)))))))))
 
 (defn part2
   [{:keys [board h w]}]
@@ -303,7 +325,7 @@
           "LJLJL----J"]] 1853455
   #_#_[part1 puzzle] 7972978718
   #_#_[part2 sample] 662985
-  #_#_[part2 [".........."
+  [part2 [".........."
           ".|.F..|..."
           "..|....-.."
           "...L.F-..J"
@@ -313,4 +335,4 @@
           "|........."
           "..||..-.-."
           ".........."]] 2663193
-  [part2 puzzle] 0)
+  #_#_[part2 puzzle] 0)
