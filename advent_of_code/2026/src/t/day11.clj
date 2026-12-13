@@ -232,7 +232,6 @@
   (let [start (java.time.Instant/now)
         code (->> input simplify-program (map compile-unop) reverse)
         candidates (reduce (fn [{:keys [candidates code-so-far]} line]
-                             (prn [(time-since start) :code (count code-so-far) :candidates (count candidates) candidates])
                              (let [code-so-far (cons line code-so-far)
                                    #_#_insert (fn ! [s c]
                                             (if (empty? s)
@@ -249,8 +248,8 @@
                                                       (= (dec a) c) (cons [c b] (rest s))
                                                       (< c a) (cons [c c] s)
                                                       (> c b) (cons [a b] (! (rest s) c))))))
-                                   #_#__ (prn [:cheat (->> (first candidates) (map line))])
-                                   #_#_candidates (->> candidates
+                                   cheat (->> (first candidates) (map line) (apply concat) sort ((juxt first last)) vector)
+                                   candidates (->> candidates
                                                    (mapcat (fn [[a b]] (->> (range a (inc b)) (mapcat line))))
                                                    #_(reduce insert ())
                                                    (reduce (fn [[m M] e]
@@ -258,13 +257,17 @@
                                                            [Long/MAX_VALUE Long/MIN_VALUE])
                                                    vector
                                                    )
-                                   candidates (->> candidates
+                                   #_#_candidates (->> candidates
                                                    (mapcat (fn [[a b]]
                                                              (->> [a b]
                                                                   (mapcat line))))
                                                    sort
                                                    ((juxt first last))
                                                    vector)]
+                               (println)
+                               (prn [(time-since start) :code (count code-so-far) :candidates (count candidates) candidates])
+                               (prn [(time-since start) :code (count code-so-far) :candidates (count cheat) cheat])
+                               (println)
                                {:code-so-far code-so-far
                                 :candidates candidates}))
                            {:candidates [[2026 2026]]
