@@ -183,13 +183,22 @@
                                              (= ~'out ~'out2) [~'in2]
                                              :else []))))))
 
+(defn time-since
+  [then]
+  (let [d (java.time.Duration/between then (java.time.Instant/now))]
+    (format "%02d:%02d:%02d"
+            (+ (* 24 (java.time.Duration/.toDaysPart d)) (java.time.Duration/.toHoursPart d))
+            (java.time.Duration/.toMinutesPart d)
+            (java.time.Duration/.toSecondsPart d))))
+
 (defn part2
   [input]
   (prn [:in (count input) input])
   (prn [:sim (count (simplify-program input)) (simplify-program input)])
-  #_(let [code (->> input (map compile-unop) reverse)
+  (let [start (java.time.Instant/now)
+        code (->> input simplify-program (map compile-unop) reverse)
         candidates (reduce (fn [{:keys [candidates code-so-far]} line]
-                             (prn [:code (count code-so-far) :candidates (count candidates)])
+                             (prn [(time-since start) :code (count code-so-far) :candidates (count candidates)])
                              (let [code-so-far (cons line code-so-far)
                                    candidates (->> candidates (mapcat line) set)]
                                {:code-so-far code-so-far
@@ -201,7 +210,7 @@
          count)))
 
 (lib/check
-  [part1 sample] 3545
-  [part1 puzzle] 1997740
-  #_#_[part2 sample] 40
+  #_#_[part1 sample] 3545
+  #_#_[part1 puzzle] 1997740
+  [part2 sample] 40
   #_#_[part2 puzzle] 0)
