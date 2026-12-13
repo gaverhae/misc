@@ -258,5 +258,5 @@
 (lib/check
   #_#_[part1 sample] 3545
   #_#_[part1 puzzle] 1997740
-  [part2 sample] 40
-  #_#_[part2 puzzle] 0)
+  #_#_[part2 sample] 40
+  [part2 puzzle] 0)
