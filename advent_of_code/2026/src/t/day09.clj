@@ -255,7 +255,7 @@
                    (into {}))]
     (loop [l #{}
            to-expand [start]]
-      (prn [:l l :to-expand to-expand])
+      #_(prn [:l l :to-expand to-expand])
       (if (empty? to-expand)
         (count l)
         (let [[e & to-expand] to-expand
@@ -287,10 +287,34 @@
                                  (int? l?)
                                  #_=> nil)))))))))
 
+(defn complete-single-loop-2
+  [graph]
+  (let [graph-size (->> graph (remove (fn [[p s]] (= s #{"#"}))) count)]
+    (loop [graph graph
+           choices (->> graph
+                        (keep (fn [[p cs]] (when (> (count cs) 1) [p cs])))
+                        (mapcat (fn [[p cs]] (->> cs (map (fn [c] [p c]))))))]
+      (cond (and (empty? choices) (single-loop? graph)) graph
+            (empty? choices) :error
+            :else
+            (let [[[p opt] & choices] choices
+                  new-graph (-> graph (assoc p #{opt}) close-loop)
+                  l? (choiceless-loop new-graph p)]
+              (cond (= l? graph-size)
+                    #_=> (recur new-graph [])
+                    (and (int? l?) (< l? graph-size))
+                    #_=> (let [graph (-> graph
+                                         (update p disj opt)
+                                         close-loop)]
+                           (recur graph (->> graph
+                                             (keep (fn [[p cs]] (when (> (count cs) 1) [p cs])))
+                                             (mapcat (fn [[p cs]] (->> cs (map (fn [c] [p c]))))))))
+                    :else (recur graph choices)))))))
+
 (defn part2
   [{:keys [board h w]}]
   (->> (close-loop (encode board))
-       (complete-single-loop)
+       (complete-single-loop-2)
        (remove (fn [[[y x] c]] (= c #{"#"})))
        (map (fn [[[y x] c]]
               (let [c (first c)
@@ -325,7 +349,7 @@
           "LJLJL----J"]] 1853455
   #_#_[part1 puzzle] 7972978718
   #_#_[part2 sample] 662985
-  [part2 [".........."
+  #_#_[part2 [".........."
           ".|.F..|..."
           "..|....-.."
           "...L.F-..J"
@@ -335,4 +359,4 @@
           "|........."
           "..||..-.-."
           ".........."]] 2663193
-  #_#_[part2 puzzle] 0)
+  [part2 puzzle] 0)
