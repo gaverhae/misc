@@ -198,21 +198,30 @@
   (let [start (java.time.Instant/now)
         code (->> input simplify-program (map compile-unop) reverse)
         candidates (reduce (fn [{:keys [candidates code-so-far]} line]
-                             #_(prn [(time-since start) :code (count code-so-far) :candidates (count candidates)
-                                   :intervals (->> candidates set sort (partition 2 1) (filter (fn [[a b]] (not= (inc a) b))) count)
-                                   :sample (->> candidates set sort (take 10))])
-                             (let [code-so-far (cons line code-so-far)
-                                   candidates (->> candidates (mapcat line) set)]
                              (prn [(time-since start) :code (count code-so-far) :candidates (count candidates)
-                                   :intervals (->> candidates set sort (partition 2 1) (filter (fn [[a b]] (not= (inc a) b))) count)
+                                   #_#_:intervals (->> candidates set sort (partition 2 1) (filter (fn [[a b]] (not= (inc a) b))) count)
                                    :sample (->> candidates set sort (take 10))])
+                             (prn [:candidates candidates])
+                             (let [code-so-far (cons line code-so-far)
+                                   candidates (->> candidates
+                                                   (mapcat
+                                                     (fn [[a b]]
+                                                       (let [r (->> (range a (inc b)) (mapcat line) sort)]
+                                                         (reduce (fn [acc c]
+                                                                   (let [[a b] (peek acc)]
+                                                                     (if (= c (inc b))
+                                                                       (conj (pop acc) [a c])
+                                                                       (conj acc [c c]))))
+                                                                 [[(first r) (first r)]]
+                                                                 (rest r))))))]
                                {:code-so-far code-so-far
                                 :candidates candidates}))
-                           {:candidates [2026]
+                           {:candidates [[2026 2026]]
                             :code-so-far []}
                            code)]
     (->> (:candidates candidates)
-         count)))
+         (map (fn [[a b]] (inc (- b a))))
+         (reduce + 0))))
 
 (lib/check
   #_#_[part1 sample] 3545
