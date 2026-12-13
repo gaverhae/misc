@@ -49,6 +49,9 @@
                    (reduce conj (pop acc) combined)))
                [(first code)])))
 
+(defn valid-intervals
+  [code])
+
 (defn part1
   [ops]
   (reduce apply-op 2026 (simplify-program ops)))
@@ -140,9 +143,6 @@
                                              (= ~'out ~'out1) [~'in1]
                                              (= ~'out ~'out2) [~'in2]
                                              :else []))))))
-
-(defn valid-intervals
-  [code])
 
 (defn part2
   [input]
