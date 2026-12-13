@@ -198,11 +198,14 @@
   (let [start (java.time.Instant/now)
         code (->> input simplify-program (map compile-unop) reverse)
         candidates (reduce (fn [{:keys [candidates code-so-far]} line]
-                             (prn [(time-since start) :code (count code-so-far) :candidates (count candidates)
+                             #_(prn [(time-since start) :code (count code-so-far) :candidates (count candidates)
                                    :intervals (->> candidates set sort (partition 2 1) (filter (fn [[a b]] (not= (inc a) b))) count)
                                    :sample (->> candidates set sort (take 10))])
                              (let [code-so-far (cons line code-so-far)
                                    candidates (->> candidates (mapcat line) set)]
+                             (prn [(time-since start) :code (count code-so-far) :candidates (count candidates)
+                                   :intervals (->> candidates set sort (partition 2 1) (filter (fn [[a b]] (not= (inc a) b))) count)
+                                   :sample (->> candidates set sort (take 10))])
                                {:code-so-far code-so-far
                                 :candidates candidates}))
                            {:candidates [2026]
@@ -215,4 +218,4 @@
   #_#_[part1 sample] 3545
   #_#_[part1 puzzle] 1997740
   [part2 sample] 40
-  [part2 puzzle] 0)
+  #_#_[part2 puzzle] 0)
