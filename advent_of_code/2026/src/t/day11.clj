@@ -219,6 +219,12 @@
 ([3 3] [5 6] [12 12])
 )
 
+(+ 38338689395801
+   82548811147583)
+
+(- -82548811147583 161390634234188)
+-243939445381771
+
 (defn part2
   [input]
   #_(prn [:in (count input) input])
@@ -243,20 +249,28 @@
                                                       (= (dec a) c) (cons [c b] (rest s))
                                                       (< c a) (cons [c c] s)
                                                       (> c b) (cons [a b] (! (rest s) c))))))
-                                   _ (prn [:cheat (->> (first candidates) (map line))])
-                                   candidates (->> candidates
+                                   #_#__ (prn [:cheat (->> (first candidates) (map line))])
+                                   #_#_candidates (->> candidates
                                                    (mapcat (fn [[a b]] (->> (range a (inc b)) (mapcat line))))
                                                    #_(reduce insert ())
                                                    (reduce (fn [[m M] e]
                                                              [(min m e) (max M e)])
                                                            [Long/MAX_VALUE Long/MIN_VALUE])
                                                    vector
-                                                   )]
+                                                   )
+                                   candidates (->> candidates
+                                                   (mapcat (fn [[a b]]
+                                                             (->> [a b]
+                                                                  (mapcat line))))
+                                                   sort
+                                                   ((juxt first last))
+                                                   vector)]
                                {:code-so-far code-so-far
                                 :candidates candidates}))
                            {:candidates [[2026 2026]]
                             :code-so-far []}
                            code)]
+    (prn [:final candidates])
     (->> (:candidates candidates)
          (map (fn [[a b]] (inc (- b a))))
          (reduce + 0))))
