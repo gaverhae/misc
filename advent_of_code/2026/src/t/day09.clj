@@ -289,7 +289,7 @@
 
 (defn time-since
   [then]
-  (let [d (java.time.Duration/between i (java.time.Instant/now))]
+  (let [d (java.time.Duration/between then (java.time.Instant/now))]
     (format "%02d:%02d:%02d"
             (+ (* 24 (java.time.Duration/.toDaysPart d)) (java.time.Duration/.toHoursPart d))
             (java.time.Duration/.toMinutesPart d)
@@ -371,4 +371,4 @@
           "|........."
           "..||..-.-."
           ".........."]] 2663193
-  [part2 puzzle] 0)
+  [part2 puzzle] 8699919838)
