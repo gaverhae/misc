@@ -251,11 +251,11 @@
                                    cheat (->> (first candidates) (map line) (apply concat) sort ((juxt first last)) vector)
                                    candidates (->> candidates
                                                    (mapcat (fn [[a b]] (->> (range a (inc b)) (mapcat line))))
-                                                   #_(reduce insert ())
-                                                   (reduce (fn [[m M] e]
+                                                   (reduce insert ())
+                                                   #_(reduce (fn [[m M] e]
                                                              [(min m e) (max M e)])
                                                            [Long/MAX_VALUE Long/MIN_VALUE])
-                                                   vector
+                                                   #_vector
                                                    )
                                    #_#_candidates (->> candidates
                                                    (mapcat (fn [[a b]]
@@ -264,10 +264,8 @@
                                                    sort
                                                    ((juxt first last))
                                                    vector)]
-                               (println)
                                (prn [(time-since start) :code (count code-so-far) :candidates (count candidates) candidates])
-                               (prn [(time-since start) :code (count code-so-far) :candidates (count cheat) cheat])
-                               (println)
+                               (prn [(time-since start) :code (count code-so-far) :cheat----- (count cheat) cheat])
                                {:code-so-far code-so-far
                                 :candidates candidates}))
                            {:candidates [[2026 2026]]
