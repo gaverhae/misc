@@ -49,12 +49,51 @@
                    (reduce conj (pop acc) combined)))
                [(first code)])))
 
-(defn valid-intervals
-  [code])
+(defn i+
+  [v x]
+  (if (or (= v Long/MAX_VALUE) (= v Long/MIN_VALUE))
+    v
+    (+ v x)))
+
+(defn i-
+  [x v]
+  (cond (= v Long/MAX_VALUE) Long/MIN_VALUE
+        (= v Long/MIN_VALUE) Long/MAX_VALUE
+        :else (- x v)))
+
+(defn remove-conditionals
+  [code]
+  (loop [to-check code
+         checked []
+         [x y] [Long/MIN_VALUE Long/MAX_VALUE]]
+    (assert (<= x y))
+    (if (empty? to-check)
+      checked
+      (let [[op & to-check] to-check]
+        (match op
+          [:plus z] (recur to-check (conj checked op) [(i+ x z) (i+ y z)])
+          [:minus z] (recur to-check (conj checked op) [(i- z y) (i- z x)])
+          [:if [:> z] [:plus t]] (cond (> x z) (recur to-check (conj checked [:plus t]) [(i+ x t) (i+ y t)])
+                                       (<= y z) (recur to-check checked [x y])
+                                       :else (recur to-check (conj checked op) [x (i+ y t)]))
+          [:if [:> z] [:minus t]] (cond (> x z) (recur to-check (conj checked [:minus t]) [(i- t y) (i- t x)])
+                                        (<= y z) (recur to-check checked [x y])
+                                        :else (recur to-check (conj checked op) [(min x (i- t y)) (max z (i- t (inc z)))]))
+          [:if [:< z] [:plus t]] (cond (>= x z) (recur to-check checked [x y])
+                                       (< y z) (recur to-check (conj checked [:plus t]) [(i+ x t) (i+ y t)])
+                                       :else (recur to-check (conj checked op) [(i+ x t) y]))
+          [:if [:< z] [:minus t]] (cond (>= x z) (recur to-check checked [x y])
+                                        (< y z) (recur to-check (conj checked [:minus t]) [(i- t y) (i- t x)])
+                                        :else (recur to-check (conj checked op) [(min z (i- t y)) (max y (i- t x))])))))))
 
 (defn part1
   [ops]
-  (reduce apply-op 2026 (simplify-program ops)))
+  (prn [:ops (count ops) :rem (count (remove-conditionals ops)) :simpl (count (simplify-program ops)) :rem-simpl (count (simplify-program (remove-conditionals ops)))
+        :cond-ops (->> ops (keep (fn [op] (= :if (first op)))) count) :rem-ops (->> (remove-conditionals ops) (keep (fn [op] (= :if (first op)))) count)])
+  ;; => [:ops 12 :rem 12 :simpl 12 :rem-simpl 12 :cond-ops 12 :rem-ops 12]
+  ;;    [:ops 161 :rem 161 :simpl 119 :rem-simpl 119 :cond-ops 161 :rem-ops 161]
+  (reduce apply-op 2026 (remove-conditionals (simplify-program ops))))
+
 
 (defn unapply-op
   [out code]
