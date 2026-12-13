@@ -287,9 +287,18 @@
                                  (int? l?)
                                  #_=> nil)))))))))
 
+(defn time-since
+  [then]
+  (let [d (java.time.Duration/between i (java.time.Instant/now))]
+    (format "%02d:%02d:%02d"
+            (+ (* 24 (java.time.Duration/.toDaysPart d)) (java.time.Duration/.toHoursPart d))
+            (java.time.Duration/.toMinutesPart d)
+            (java.time.Duration/.toSecondsPart d))))
+
 (defn complete-single-loop-2
   [graph]
-  (let [graph-size (->> graph (remove (fn [[p s]] (= s #{"#"}))) count)]
+  (let [start-time (java.time.Instant/now)
+        graph-size (->> graph (remove (fn [[p s]] (= s #{"#"}))) count)]
     (loop [graph graph
            choices (->> graph
                         (keep (fn [[p cs]] (when (> (count cs) 1) [p cs])))
@@ -305,10 +314,13 @@
                     (and (int? l?) (< l? graph-size))
                     #_=> (let [graph (-> graph
                                          (update p disj opt)
-                                         close-loop)]
-                           (recur graph (->> graph
-                                             (keep (fn [[p cs]] (when (> (count cs) 1) [p cs])))
-                                             (mapcat (fn [[p cs]] (->> cs (map (fn [c] [p c]))))))))
+                                         close-loop)
+                               choices (->> graph
+                                            (keep (fn [[p cs]] (when (> (count cs) 1) [p cs])))
+                                            (mapcat (fn [[p cs]] (->> cs (map (fn [c] [p c]))))))]
+                           (prn [(time-since start-time)
+                                 :choices-reset (count choices)])
+                           (recur graph choices))
                     :else (recur graph choices)))))))
 
 (defn part2
