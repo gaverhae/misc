@@ -191,6 +191,7 @@
             (java.time.Duration/.toMinutesPart d)
             (java.time.Duration/.toSecondsPart d))))
 
+;; TODO: loop?
 (def insert
   (fn ! [s c]
     (if (empty? s)
