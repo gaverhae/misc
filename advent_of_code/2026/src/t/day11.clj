@@ -257,12 +257,28 @@
 
 )
 
+(defn reverse-intervals
+  [op [x y]]
+  (match op
+    [:plus z] [[(- x z) (- y z)]]
+    [:minus z] [[(- z y) (- z x)]]
+    [:if [:> z] [:plus t]] (cond-> []
+                             (< y z) [[x y]]
+                             (> x (+ z t)) [[(- x t) (- y t)]]
+                             (<= x z) (conj [x z])
+                             (> y (+ z t)) (conj [(+ z t 1) y]))
+    [:if [:< z] [:plus t]] (cond-> []
+    [:if [:> z] [:minus t]]
+    [:if [:< z] [:minus t]])))
+
+
 (defn part2
-  [input]
+  [input & [n]]
   #_(prn [:in (count input) input])
   #_(prn [:sim (count (simplify-program input)) (simplify-program input)])
   (let [start (java.time.Instant/now)
         code (->> input simplify-program (map compile-unop) reverse)
+        code (cond->> code n (take n))
         candidates (reduce (fn [{:keys [candidates code-so-far]} line]
                              (let [code-so-far (cons line code-so-far)
                                    #_#_insert (fn ! [s c]
@@ -296,14 +312,14 @@
                                                    sort
                                                    ((juxt first last))
                                                    vector)]
-                               (prn [(time-since start) :code (count code-so-far) :candidates (count candidates) candidates])
-                               (prn [(time-since start) :code (count code-so-far) :cheat----- (count cheat) cheat])
+                               #_(prn [(time-since start) :code (count code-so-far) :candidates (count candidates) candidates])
+                               #_(prn [(time-since start) :code (count code-so-far) :cheat----- (count cheat) cheat])
                                {:code-so-far code-so-far
                                 :candidates candidates}))
                            {:candidates [[2026 2026]]
                             :code-so-far []}
                            code)]
-    (prn [:final candidates])
+    #_(prn [:final candidates])
     (->> (:candidates candidates)
          (map (fn [[a b]] (inc (- b a))))
          (reduce + 0))))
@@ -312,4 +328,10 @@
   #_#_[part1 sample] 3545
   #_#_[part1 puzzle] 1997740
   #_#_[part2 sample] 40
-  [part2 puzzle] 0)
+  [part2 puzzle 10] 32
+  [part2 puzzle 20] 2048
+  [part2 puzzle 30] 65536
+  [part2 puzzle 40] 996265
+  [part2 puzzle 50] 12874041
+  [part2 puzzle 60] 180179512
+  #_#_[part2 puzzle] 0)
