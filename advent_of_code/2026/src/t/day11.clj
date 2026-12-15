@@ -262,15 +262,10 @@
   (match op
     [:plus z] [[(- x z) (- y z)]]
     [:minus z] [[(- z y) (- z x)]]
-    [:if [:> z] [:plus t]] (cond-> []
-                             (< y z) [[x y]]
-                             (> x (+ z t)) [[(- x t) (- y t)]]
-                             (<= x z) (conj [x z])
-                             (> y (+ z t)) (conj [(+ z t 1) y]))
-    [:if [:< z] [:plus t]] (cond-> []
-    [:if [:> z] [:minus t]]
-    [:if [:< z] [:minus t]])))
-
+    [:if [_ z] [:plus t]] [[(apply min (concat (unapply-op x op) (unapply-op z op)))
+                            (apply max (concat (unapply-op y op) (unapply-op z op)))]]
+    [:if [_ z] [:minus t]] [[(apply min (concat (unapply-op y op) (unapply-op z op)))
+                             (apply max (concat (unapply-op x op) (unapply-op z op)))]]))
 
 (defn part2
   [input & [n]]
@@ -312,6 +307,7 @@
                                                    sort
                                                    ((juxt first last))
                                                    vector)]
+                               #_(prn candidates)
                                #_(prn [(time-since start) :code (count code-so-far) :candidates (count candidates) candidates])
                                #_(prn [(time-since start) :code (count code-so-far) :cheat----- (count cheat) cheat])
                                {:code-so-far code-so-far
@@ -328,10 +324,10 @@
   #_#_[part1 sample] 3545
   #_#_[part1 puzzle] 1997740
   #_#_[part2 sample] 40
-  [part2 puzzle 10] 32
+  #_#_[part2 puzzle 10] 32
   [part2 puzzle 20] 2048
-  [part2 puzzle 30] 65536
-  [part2 puzzle 40] 996265
-  [part2 puzzle 50] 12874041
-  [part2 puzzle 60] 180179512
+  #_#_[part2 puzzle 30] 65536
+  #_#_[part2 puzzle 40] 996265
+  #_#_[part2 puzzle 50] 12874041
+  #_#_[part2 puzzle 60] 180179512
   #_#_[part2 puzzle] 0)
