@@ -346,7 +346,7 @@
     [:plus t] (fn [[x y]] [[(- x t) (- y t)]])
     [:minus t] (fn [[x y]] [[(- t y) (- t x)]])
     [:if [_ z] _]
-    (let [f (compile-op op)
+    (let [f (fn [n] (apply-op n op))
           -inf Long/MIN_VALUE
           +inf Long/MAX_VALUE
           semi-line (fn [dir]
@@ -359,37 +359,36 @@
       (fn [[x y]]
         (prn [:x-y [x y]])
         (prn [:op op])
-        (let [[a b] (range-intersect [x y] before-z)]
-          (prn [:before before-z :before-int [a b]
-                :int-before (when (and a b)
-                              [(- z 1 (- b a) (- (f (- z 1)) b))
-                               (- z 1         (- (f (- z 1)) b))])]))
-        (let [[a b] (range-intersect [x y] after-z)]
-          (prn [:after after-z :after-int [a b]
-                :int-after (when (and a b)
-                             [(+ z 1 (- a (f (+ z 1))))
-                              (+ z 1 (- a (f (+ z 1))) (- b a))])]))
         (prn [:r (concat (when (<= x z y) [[z z]])
                          (when-let [[a b] (range-intersect [x y] before-z)]
-                           [[(- z 1 (- b a) (- (f (- z 1)) b))
-                             (- z 1         (- (f (- z 1)) b))]])
+                           (let [l (- b a)
+                                 F (f (- z 1))
+                                 _ (prn [:a a :b b :F F])
+                                 s (cond (= a F) (- z 1)
+                                         (> a F) (- z 1 (- a F))
+                                         (<= b F) (- z 1 (- F b)))]
+                             [[(- s l) s]]))
                          (when-let [[a b] (range-intersect [x y] after-z)]
-                           [[(+ z 1 (- a (f (+ z 1))))
-                             (+ z 1 (- a (f (+ z 1))) (- b a))]]))])
+                           (let [l (- b a)
+                                 F (f (+ z 1))
+                                 s (cond (= a F) (+ z 1)
+                                         (> a F) (+ z 1 (- a F))
+                                         (<= b F) (+ z 1 (- F b)))]
+                             [[s (+ s l)]])))])
         (concat (when (<= x z y) [[z z]])
                 (when-let [[a b] (range-intersect [x y] before-z)]
                   (let [l (- b a)
                         F (f (- z 1))
                         s (cond (= a F) (- z 1)
                                 (> a F) (- z 1 (- a F))
-                                (< b F) (- z 1 (- F b)))]
+                                (<= b F) (- z 1 (- F b)))]
                     [[(- s l) s]]))
                 (when-let [[a b] (range-intersect [x y] after-z)]
                   (let [l (- b a)
                         F (f (+ z 1))
                         s (cond (= a F) (+ z 1)
                                 (> a F) (+ z 1 (- a F))
-                                (< b F) (+ z 1 (- F b)))]
+                                (<= b F) (+ z 1 (- F b)))]
                     [[s (+ s l)]])))))))
 
 (defn part2
