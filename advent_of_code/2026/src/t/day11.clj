@@ -342,7 +342,6 @@
 
 (defn unapply-op-int
   [op]
-  #_(prn [:op op])
   (match op
     [:plus t] (fn [[x y]] [[(- x t) (- y t)]])
     [:minus t] (fn [[x y]] [[(- t y) (- t x)]])
@@ -358,27 +357,45 @@
           before-z (semi-line -1)
           after-z (semi-line +1)]
       (fn [[x y]]
-        #_(prn [:ploup :xy [x y] :before before-z :before-int (range-intersect [x y] before-z)
-              :after after-z :after-int (range-intersect [x y] after-z)
-              :at-z z
-              :int-after [[(+ z 1) (+ z 1)]]
-              :r (concat (when (<= x z y) [[z z]])
+        (prn [:x-y [x y]])
+        (prn [:op op])
+        (let [[a b] (range-intersect [x y] before-z)]
+          (prn [:before before-z :before-int [a b]
+                :int-before (when (and a b)
+                              [(- z 1 (- b a) (- (f (- z 1)) b))
+                               (- z 1         (- (f (- z 1)) b))])]))
+        (let [[a b] (range-intersect [x y] after-z)]
+          (prn [:after after-z :after-int [a b]
+                :int-after (when (and a b)
+                             [(+ z 1 (- a (f (+ z 1))))
+                              (+ z 1 (- a (f (+ z 1))) (- b a))])]))
+        (prn [:r (concat (when (<= x z y) [[z z]])
                          (when-let [[a b] (range-intersect [x y] before-z)]
-                           [[(- z (- b a) 1) (- z 1)]]
-                           (when-let [[a b] (range-intersect [x y] after-z)]
-                             [[(+ z 1) (+ z 1 (- b a))]])))])
+                           [[(- z 1 (- b a) (- (f (- z 1)) b))
+                             (- z 1         (- (f (- z 1)) b))]])
+                         (when-let [[a b] (range-intersect [x y] after-z)]
+                           [[(+ z 1 (- a (f (+ z 1))))
+                             (+ z 1 (- a (f (+ z 1))) (- b a))]]))])
         (concat (when (<= x z y) [[z z]])
                 (when-let [[a b] (range-intersect [x y] before-z)]
-                  [[(- z (- b a) 1) (- z 1)]])
+                  (let [l (- b a)
+                        s (cond (= a (f (- z 1))) (- z 1)
+                                (> a (f (- z 1))) (- z 1 (- a (f (- z 1))))
+                                (< b (f (- z 1))) (- z 1 (- (f (- z 1)) b)))]
+                    [[(- s l) s]]))
                 (when-let [[a b] (range-intersect [x y] after-z)]
-                  [[(+ z 1) (+ z 1 (- b a))]]))))))
+                  (let [l (- b a)
+                        s (cond (= a (f (+ z 1))) (+ z 1)
+                                (> a (f (+ z 1))) (+ z 1 (- a (f (+ z 1))))
+                                (< b (f (+ z 1))) (+ z 1 (- (f (+ z 1)) b)))]
+                    [[s (+ s l)]])))))))
 
 (defn part2
   [input & [n]]
   (let [code (reverse (simplify-program input))]
     (loop [intervals [[2026 2026]]
            code (cond->> code n (take n))]
-      #_(prn [:ints intervals])
+      (prn [:ints intervals])
       (if (empty? code)
         (->> intervals (map (fn [[a b]] (- b a -1))) (reduce + 0))
         (let [[op & code] code]
