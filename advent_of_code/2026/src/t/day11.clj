@@ -410,10 +410,10 @@
   #_#_[part1 sample] 3545
   #_#_[part1 puzzle] 1997740
   [part2 sample] 40
-  #_#_[part2 puzzle 10] 32
-  #_#_[part2 puzzle 20] 2048
-  #_#_[part2 puzzle 30] 65536
-  #_#_[part2 puzzle 40] 996265
-  #_#_[part2 puzzle 50] 12874041
-  #_#_[part2 puzzle 60] 180179512
+  [part2 puzzle 10] 32
+  [part2 puzzle 20] 2048
+  [part2 puzzle 30] 65536
+  [part2 puzzle 40] 996265
+  [part2 puzzle 50] 12874041
+  [part2 puzzle 60] 180179512
   #_#_[part2 puzzle] 0)
