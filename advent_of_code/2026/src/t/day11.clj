@@ -379,15 +379,17 @@
         (concat (when (<= x z y) [[z z]])
                 (when-let [[a b] (range-intersect [x y] before-z)]
                   (let [l (- b a)
-                        s (cond (= a (f (- z 1))) (- z 1)
-                                (> a (f (- z 1))) (- z 1 (- a (f (- z 1))))
-                                (< b (f (- z 1))) (- z 1 (- (f (- z 1)) b)))]
+                        F (f (- z 1))
+                        s (cond (= a F) (- z 1)
+                                (> a F) (- z 1 (- a F))
+                                (< b F) (- z 1 (- F b)))]
                     [[(- s l) s]]))
                 (when-let [[a b] (range-intersect [x y] after-z)]
                   (let [l (- b a)
-                        s (cond (= a (f (+ z 1))) (+ z 1)
-                                (> a (f (+ z 1))) (+ z 1 (- a (f (+ z 1))))
-                                (< b (f (+ z 1))) (+ z 1 (- (f (+ z 1)) b)))]
+                        F (f (+ z 1))
+                        s (cond (= a F) (+ z 1)
+                                (> a F) (+ z 1 (- a F))
+                                (< b F) (+ z 1 (- F b)))]
                     [[s (+ s l)]])))))))
 
 (defn part2
