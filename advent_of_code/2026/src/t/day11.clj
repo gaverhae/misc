@@ -332,20 +332,49 @@
             [(first inters)]
             (rest inters))))
 
+(merge-intervals [[1 4] [3 6] [1 12] [22 32]])
+[[1 12] [22 32]]
+
+(defn range-intersect
+  [[a b] [c d]]
+  (when (not (or (< b c) (< d a)))
+    [(max a c) (min b d)]))
+
 (defn unapply-op-int
   [op]
-  (fn [inter]))
+  (prn [:op op])
+  (match op
+    [:plus t] (fn [[x y]] [[(- x t) (- y t)]])
+    [:minus t] (fn [[x y]] [[(- t y) (- t x)]])
+    [:if [_ z] _]
+    (let [f (compile-op op)
+          -inf Long/MIN_VALUE
+          +inf Long/MAX_VALUE
+          semi-line (fn [dir]
+                      (let [s (f (+ z dir))
+                            d (f (+ z dir dir))
+                            e (if (pos? (- d s)) +inf -inf)]
+                        (vec (sort [s e]))))
+          before-z (semi-line -1)
+          after-z (semi-line +1)]
+      (fn [[x y]]
+        (concat (when (<= x z y) [[z z]])
+                (when-let [[a b] (range-intersect [x y] before-z)]
+                  [[(- z (- b a) 1) (- z 1)]]
+                (when-let [[a b] (range-intersect [x y] after-z)]
+                  [[(+ z 1) (+ z 1 (- b a))]])))))))
 
 (defn part2
   [input n]
   (let [code (reverse input)]
     (loop [intervals [[2026 2026]]
            code (take n code)]
+      (prn [:ints intervals])
       (if (empty? code)
-        (->> intervals (map (fn [[a b]] (- b a))) (reduce + 0))
+        (->> intervals (map (fn [[a b]] (- b a -1))) (reduce + 0))
         (let [[op & code] code]
           (recur (->> intervals
-                      (map (unapply-op-int op))
+                      (mapcat (unapply-op-int op))
                       merge-intervals)
                  code))))))
 
@@ -354,7 +383,7 @@
   #_#_[part1 puzzle] 1997740
   #_#_[part2 sample] 40
   [part2 puzzle 10] 32
-  #_#_[part2 puzzle 20] 2048
+  [part2 puzzle 20] 2048
   #_#_[part2 puzzle 30] 65536
   #_#_[part2 puzzle 40] 996265
   #_#_[part2 puzzle 50] 12874041
