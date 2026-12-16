@@ -267,7 +267,7 @@
     [:if [_ z] [:minus t]] [[(apply min (concat (unapply-op y op) (unapply-op z op)))
                              (apply max (concat (unapply-op x op) (unapply-op z op)))]]))
 
-(defn part2
+#_(defn part2
   [input & [n]]
   #_(prn [:in (count input) input])
   #_(prn [:sim (count (simplify-program input)) (simplify-program input)])
@@ -320,12 +320,32 @@
          (map (fn [[a b]] (inc (- b a))))
          (reduce + 0))))
 
+(defn merge-intervals
+  [inters])
+
+(defn unapply-op-int
+  [op]
+  (fn [inter]))
+
+(defn part2
+  [input n]
+  (let [code (reverse input)]
+    (loop [intervals [[2026 2026]]
+           code (take n code)]
+      (if (empty? code)
+        (->> intervals (map (fn [[a b]] (- b a))) (reduce + 0))
+        (let [[op & code] code]
+          (recur (->> intervals
+                      (map (unapply-op-int op))
+                      merge-intervals)
+                 code))))))
+
 (lib/check
   #_#_[part1 sample] 3545
   #_#_[part1 puzzle] 1997740
   #_#_[part2 sample] 40
-  #_#_[part2 puzzle 10] 32
-  [part2 puzzle 20] 2048
+  [part2 puzzle 10] 32
+  #_#_[part2 puzzle 20] 2048
   #_#_[part2 puzzle 30] 65536
   #_#_[part2 puzzle 40] 996265
   #_#_[part2 puzzle 50] 12874041
