@@ -416,4 +416,4 @@
   [part2 puzzle 40] 996265
   [part2 puzzle 50] 12874041
   [part2 puzzle 60] 180179512
-  #_#_[part2 puzzle] 0)
+  [part2 puzzle] 217035305109676)
