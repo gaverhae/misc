@@ -321,7 +321,16 @@
          (reduce + 0))))
 
 (defn merge-intervals
-  [inters])
+  [inters]
+  (let [inters (sort inters)]
+    (reduce (fn [acc [c d]]
+              (let [[a b] (peek acc)
+                    acc (pop acc)]
+                ;; sorted, so (<= a c) always
+                (cond (<= a c (inc b)) (conj acc [a (max b d)])
+                      (< (inc b) c) (conj acc [a b] [c d]))))
+            [(first inters)]
+            (rest inters))))
 
 (defn unapply-op-int
   [op]
