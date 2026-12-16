@@ -307,7 +307,7 @@
                                                    sort
                                                    ((juxt first last))
                                                    vector)]
-                               #_(prn candidates)
+                               (prn candidates)
                                #_(prn [(time-since start) :code (count code-so-far) :candidates (count candidates) candidates])
                                #_(prn [(time-since start) :code (count code-so-far) :cheat----- (count cheat) cheat])
                                {:code-so-far code-so-far
@@ -342,7 +342,7 @@
 
 (defn unapply-op-int
   [op]
-  (prn [:op op])
+  #_(prn [:op op])
   (match op
     [:plus t] (fn [[x y]] [[(- x t) (- y t)]])
     [:minus t] (fn [[x y]] [[(- t y) (- t x)]])
@@ -358,32 +358,42 @@
           before-z (semi-line -1)
           after-z (semi-line +1)]
       (fn [[x y]]
+        #_(prn [:ploup :xy [x y] :before before-z :before-int (range-intersect [x y] before-z)
+              :after after-z :after-int (range-intersect [x y] after-z)
+              :at-z z
+              :int-after [[(+ z 1) (+ z 1)]]
+              :r (concat (when (<= x z y) [[z z]])
+                         (when-let [[a b] (range-intersect [x y] before-z)]
+                           [[(- z (- b a) 1) (- z 1)]]
+                           (when-let [[a b] (range-intersect [x y] after-z)]
+                             [[(+ z 1) (+ z 1 (- b a))]])))])
         (concat (when (<= x z y) [[z z]])
                 (when-let [[a b] (range-intersect [x y] before-z)]
-                  [[(- z (- b a) 1) (- z 1)]]
+                  [[(- z (- b a) 1) (- z 1)]])
                 (when-let [[a b] (range-intersect [x y] after-z)]
-                  [[(+ z 1) (+ z 1 (- b a))]])))))))
+                  [[(+ z 1) (+ z 1 (- b a))]]))))))
 
 (defn part2
-  [input n]
-  (let [code (reverse input)]
+  [input & [n]]
+  (let [code (reverse (simplify-program input))]
     (loop [intervals [[2026 2026]]
-           code (take n code)]
-      (prn [:ints intervals])
+           code (cond->> code n (take n))]
+      #_(prn [:ints intervals])
       (if (empty? code)
         (->> intervals (map (fn [[a b]] (- b a -1))) (reduce + 0))
         (let [[op & code] code]
           (recur (->> intervals
                       (mapcat (unapply-op-int op))
+                      #_((fn [x] (prn [:ints-before-merge x]) x))
                       merge-intervals)
                  code))))))
 
 (lib/check
   #_#_[part1 sample] 3545
   #_#_[part1 puzzle] 1997740
-  #_#_[part2 sample] 40
-  [part2 puzzle 10] 32
-  [part2 puzzle 20] 2048
+  [part2 sample] 40
+  #_#_[part2 puzzle 10] 32
+  #_#_[part2 puzzle 20] 2048
   #_#_[part2 puzzle 30] 65536
   #_#_[part2 puzzle 40] 996265
   #_#_[part2 puzzle 50] 12874041
